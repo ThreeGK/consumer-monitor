@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shopper Squeeze &amp; Trade-Down monitor</title>
-<meta name="claude:search" content="A monthly public monitor of two consumer indexes built from federal data: the Shopper Squeeze, which measures pressure on household budgets, and the Trade-Down Index, which measures shifts to cheaper options. It shows the latest readings, a 24-month chart, what is driving each reading, and the history since 2011, set in a clean scientific-plate style.">
+<title>The Shopper Squeeze Index &amp; The Trade Down Monitor</title>
+<meta name="claude:search" content="A monthly public monitor of two consumer indexes built from federal data: the Shopper Squeeze Index, which measures pressure on household budgets, and the Trade Down Monitor, which measures shifts to cheaper options. It shows the latest readings, a 24-month chart, what is driving each reading, and the history since 2011, set in a clean scientific-plate style.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ b{font-weight:600}
 .lede{font-size:19px;max-width:none;margin:18px 0 0}
 .sum{margin:10px 0 0;color:var(--ink)}
 </style>
-<div class="top"><div class="w">Shopper Squeeze &amp; Trade-Down monitor · Gregg Katz · Updated monthly from public federal data</div></div>
+<div class="top"><div class="w">The Shopper Squeeze Index &amp; The Trade Down Monitor · Gregg Katz · Updated monthly from public federal data</div></div>
 <section class="hero"><div class="w">
   <h1 id="h1"></h1>
   <p class="lede" id="lede"></p>
@@ -100,9 +100,9 @@ footer a{color:var(--pru)}
   <h2>How it's built</h2>
   <div class="cols">
     <div>
-      <h3>The Shopper Squeeze</h3>
+      <h3>The Shopper Squeeze Index</h3>
       <p>Ten federal series in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, credit card delinquency and required debt payments as a share of income.</p>
-      <h3>The Trade-Down Index</h3>
+      <h3>The Trade Down Monitor</h3>
       <p>Four pillars, each the same need met at two price points, adjusted for each side's own prices: food at home vs. restaurants (40%), dollar stores vs. clothing and furniture stores (20%), resale vs. new clothing (20%) and used vs. new vehicles (20%). Each pillar measures the 12-month change in the value share, scored against its own 2011–2019 pace, so the index catches acceleration.</p>
     </div>
     <div>
@@ -136,7 +136,7 @@ const READ = {Retrenching:'Pressure and a shift to cheaper formats are showing a
 const moodW = g => g >= 20 ? 'people feel far worse than their budgets show' : g >= 10 ? 'people feel noticeably worse than their budgets show' : g > -10 ? 'how people feel roughly matches their budgets' : 'people feel better than their budgets show';
 
 $('h1').textContent = `Shoppers are ${D.position.toLowerCase()}: budget pressure at ${f1(D.sq.v)}, trade-down at ${f1(D.td.v)}`;
-$('lede').innerHTML = `On 3-month averages, the Shopper Squeeze reads <b class="${hot(D.sq.v)?'hot':''}">${f1(D.sq.v)} (${esc(D.sq.band.toLowerCase())})</b> through ${mon(D.sq.date)} and the Trade-Down Index reads <b class="${hot(D.td.v)?'hot':''}">${f1(D.td.v)} (${esc(D.td.band.toLowerCase())})</b> through ${mon(D.td.date)}. ${READ[D.position]}`;
+$('lede').innerHTML = `On 3-month averages, the Shopper Squeeze Index reads <b class="${hot(D.sq.v)?'hot':''}">${f1(D.sq.v)} (${esc(D.sq.band.toLowerCase())})</b> through ${mon(D.sq.date)} and the Trade Down Monitor reads <b class="${hot(D.td.v)?'hot':''}">${f1(D.td.v)} (${esc(D.td.band.toLowerCase())})</b> through ${mon(D.td.date)}. ${READ[D.position]}`;
 
 const HI = {food_home:'food prices', rent:'rent', gasoline:'gas prices', home_energy:'home energy bills', real_wages:'weak real wages', unemployment:'rising unemployment', jobless_claims:'jobless claims', saving_rate:'a thin saving rate', card_delinq:'card delinquencies', debt_service:'debt payments'};
 const LO = {food_home:'food prices', rent:'rent growth', gasoline:'gas prices', home_energy:'home energy bills', real_wages:'real wage growth', unemployment:'the job market', jobless_claims:'jobless claims', saving_rate:'the saving rate', card_delinq:'card delinquencies', debt_service:'debt payments relative to income'};
@@ -152,11 +152,11 @@ const list = a => a.length < 3 ? a.join(' and ') : a.slice(0,-1).join(', ') + ' 
 s1 += up.length ? ` On the spending side, ${mon(D.tdparts.date)} showed trading down in ${list(up)}.` : ` On the spending side, no category was trading down faster than normal in ${mon(D.tdparts.date)}.`;
 if (dn.length) s1 += ` ${list(dn).replace(/^./, c => c.toUpperCase())} ${dn.length > 1 ? 'were' : 'was'} moving toward the pricier option.`;
 $('sum1').textContent = s1;
-$('sum2').textContent = `Over the past 12 months the Squeeze has moved ${sg(D.sq.chg12)} points and Trade-Down ${sg(D.td.chg12)}. Consumer sentiment reads ${f1(Math.abs(D.mood.gap))} points ${D.mood.gap >= 0 ? 'worse' : 'better'} than the hard data: ${moodW(D.mood.gap)}.`;
+$('sum2').textContent = `Over the past 12 months the Squeeze has moved ${sg(D.sq.chg12)} points and Trade Down ${sg(D.td.chg12)}. Consumer sentiment reads ${f1(Math.abs(D.mood.gap))} points ${D.mood.gap >= 0 ? 'worse' : 'better'} than the hard data: ${moodW(D.mood.gap)}.`;
 
 const figs = [
-  ['Shopper Squeeze, 3-month average', f1(D.sq.v), D.sq.band, `${sg(D.sq.chg12)} vs. a year earlier · ${mon(D.sq.date)}`, hot(D.sq.v)],
-  ['Trade-Down, 3-month average', f1(D.td.v), D.td.band, `${sg(D.td.chg12)} vs. a year earlier · ${mon(D.td.date)}`, hot(D.td.v)],
+  ['Shopper Squeeze Index, 3-month average', f1(D.sq.v), D.sq.band, `${sg(D.sq.chg12)} vs. a year earlier · ${mon(D.sq.date)}`, hot(D.sq.v)],
+  ['Trade Down Monitor, 3-month average', f1(D.td.v), D.td.band, `${sg(D.td.chg12)} vs. a year earlier · ${mon(D.td.date)}`, hot(D.td.v)],
   ['Where the consumer sits', D.position, '', 'Combines the two readings', D.position === 'Retrenching'],
   ['Mood Gap', sg(D.mood.gap), '', `Sentiment minus the hard data · ${mon(D.mood.date)}`, false]
 ];
@@ -173,7 +173,7 @@ $('sqnote').textContent = `How far each input sits from its 2011–2019 normal, 
 const TDL = [['eat_in','Eat in vs. eat out'],['value_goods','Value vs. specialty goods'],['secondhand','Secondhand vs. new apparel'],['used_vs_new','Used vs. new vehicles']];
 $('tdbars').innerHTML = bars(TDL, D.tdparts.z);
 $('tdnote').textContent = `Each pillar's pace of shift to the cheaper option vs. its 2011–2019 pace, in standard deviations, ${mon(D.tdparts.date)}. Right means faster than normal.`;
-$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED. Squeeze data through ${mon(D.sq.date)}, Trade-Down through ${mon(D.td.date)}. Refreshed ${esc(D.pulled)}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
+$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${esc(D.pulled)}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
 
 const POSC = {Retrenching:'var(--car)', Absorbing:'color-mix(in srgb,var(--car) 45%,var(--bg))', Steady:'var(--line)', 'Choosing Value':'var(--pru)', 'Spending Freely':'color-mix(in srgb,var(--pru) 45%,var(--bg))'};
 const NS = 'http://www.w3.org/2000/svg';
@@ -185,7 +185,7 @@ function stacked(host, rows, opt){
   const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, height:H, role:'img', 'aria-label':opt.label}, host);
   const t0 = +new Date(rows[0].d), t1 = +new Date(rows[rows.length-1].d);
   const x = d => ml + (W - ml - mr) * ((+new Date(d)) - t0) / Math.max(1, t1 - t0);
-  [['sq','Shopper Squeeze: budget pressure','var(--car)'],['td','Trade-Down: shift to cheaper options','var(--pru)']].forEach(([k,name,col], i) => {
+  [['sq','Shopper Squeeze Index: budget pressure','var(--car)'],['td','Trade Down Monitor: shift to cheaper options','var(--pru)']].forEach(([k,name,col], i) => {
     const top = i * (ph + gt) + gt, vs = rows.map(r => r[k]).filter(v => v != null);
     const lo = Math.min(88, Math.floor(Math.min(...vs) - 2)), hi = Math.max(112, Math.ceil(Math.max(...vs) + 2));
     const y = v => top + ph - (v - lo) / (hi - lo) * ph;
@@ -210,7 +210,7 @@ function stacked(host, rows, opt){
   svg.addEventListener('pointermove', ev => {
     const bb = svg.getBoundingClientRect(), px = (ev.clientX - bb.left) * W / bb.width;
     let best = rows[0]; for (const r of rows) if (Math.abs(x(r.d) - px) < Math.abs(x(best.d) - px)) best = r;
-    tip.textContent = ''; [mon(best.d), 'Shopper Squeeze: ' + f1(best.sq), 'Trade-Down: ' + f1(best.td)].concat(best.p ? ['Position: ' + best.p] : []).forEach(t => { const d = document.createElement('div'); d.textContent = t; tip.appendChild(d); });
+    tip.textContent = ''; [mon(best.d), 'Shopper Squeeze: ' + f1(best.sq), 'Trade Down: ' + f1(best.td)].concat(best.p ? ['Position: ' + best.p] : []).forEach(t => { const d = document.createElement('div'); d.textContent = t; tip.appendChild(d); });
     tip.hidden = false; const hx = ev.clientX - host.getBoundingClientRect().left;
     tip.style.left = Math.max(0, Math.min(host.clientWidth - tip.offsetWidth, hx + 12)) + 'px'; tip.style.top = (ev.clientY - host.getBoundingClientRect().top - tip.offsetHeight - 10) + 'px';
   });
@@ -220,8 +220,8 @@ const pairs = D.pairs.map(r => ({d:r.d, sq:r.sq, td:r.td, p:r.p}));
 const used = ['Retrenching','Absorbing','Steady','Choosing Value','Spending Freely'].filter(p => pairs.some(r => r.p === p));
 $('key').innerHTML = used.map(p => `<span><i style="background:${POSC[p]}"></i>${esc(p)}</span>`).join('');
 const draw = () => {
-  stacked($('c24'), pairs, {strip:true, label:'Two stacked line charts of the Shopper Squeeze and Trade-Down 3-month averages over the last 24 months, each against a shaded normal range, with a strip naming the position each month.'});
-  stacked($('chist'), D.hist, {shade:['2020-03-01','2022-12-01'], year:true, label:'Two stacked line charts of the Shopper Squeeze and Trade-Down 3-month averages since 2011.'});
+  stacked($('c24'), pairs, {strip:true, label:'Two stacked line charts of the Shopper Squeeze and Trade Down 3-month averages over the last 24 months, each against a shaded normal range, with a strip naming the position each month.'});
+  stacked($('chist'), D.hist, {shade:['2020-03-01','2022-12-01'], year:true, label:'Two stacked line charts of the Shopper Squeeze and Trade Down 3-month averages since 2011.'});
 };
 draw();
 let lastW = 0;
