@@ -2,6 +2,7 @@
 # Usage: python3 -I refresh.py <dir-with-fetched-FRED-json> <out-dir> [public_template.html]
 # Input: one or more files saved from Firecrawl alexandria_library_read calls of provider "fred",
 #        capability "series/observations" (plain JSON, or a JSON list whose first item has a "text" field).
+# Metro series (METRO_SERIES) are optional: without them the page skips the metro panel.
 # Output: trade_down.json and squeeze.json for the dashboard ({rows, meta}), public_data.json,
 #         and public.html (if a template with __DATA__ is given).
 import json, sys, os, glob, warnings
@@ -14,6 +15,12 @@ SERIES = ['RSFSDP', 'CUSR0000SAF11', 'CUSR0000SEFV', 'DFXARC1M027SBEA', 'DFXARG3
           'ICSA', 'PSAVERT', 'DRCCLACBS', 'CDSP', 'UMCSENT']
 QUARTERLY = ['DRCCLACBS', 'CDSP']
 LAGGED = ('PSAVERT', 'UNRATE', 'ICSA', 'AHETPI', 'APU000074714')
+# Metro Squeeze (local food at home, rent and gasoline prices, local unemployment; savings and credit stay national).
+# BLS stopped metro household-energy indexes after Dec 2024, and FRED lacks Los Angeles after the 2018 area redesign.
+METRO = {'New York': ('A101', 'NEWY636UR'), 'Chicago': ('A207', 'CHIC917UR'), 'San Francisco': ('A422', 'SANF806UR'),
+         'Miami': ('A320', 'MIAM112UR'), 'Atlanta': ('A319', 'ATLA013UR'), 'Dallas': ('A316', 'DALL148UR')}
+METRO_ITEMS = ('SAF11', 'SEHA', 'SETB01')
+METRO_SERIES = [f'CUUR{a}{i}' for a, _ in METRO.values() for i in METRO_ITEMS] + [u for _, u in METRO.values()] + [f'CUUR0000{i}' for i in METRO_ITEMS]
 B = ('2011-01-01', '2019-12-01')
 L = np.log
 
@@ -76,6 +83,33 @@ def build(df):
     c['sentiment_implied_index'] = 100 + 10 * z(df.UMCSENT, -1, cap=99)
     return td['2011':end], c['2011':end], end
 
+def metro(df, sq):
+    if any(s not in df.columns for s in METRO_SERIES): return None
+    end = sq.index[-1]
+    m = df[METRO_SERIES].loc[:end].interpolate(limit=2, limit_area='inside')
+    def z(s):
+        b = s[B[0]:B[1]]; return ((s - b.mean()) / b.std()).clip(-3, 3)
+    cush = sq['cushion_credit']
+    LBL = {'food': 'Food prices', 'rent': 'Rent', 'gas': 'Gas prices', 'jobs': 'Job market'}
+    out = []
+    for name, (a, u) in list(METRO.items()) + [('U.S., same inputs', ('0000', 'UNRATE'))]:
+        parts = pd.DataFrame({'food': z(m[f'CUUR{a}SAF11'].pct_change(12)), 'rent': z(m[f'CUUR{a}SEHA'].pct_change(12)),
+                              'gas': z(m[f'CUUR{a}SETB01'].pct_change(12))})
+        ur = (df.UNRATE if u == 'UNRATE' else m[u]).loc[:end].ffill(limit=1)
+        parts['jobs'] = z(ur.diff(12))
+        costs = parts[['food', 'rent', 'gas']].mean(axis=1)
+        comp = pd.concat([costs, parts.jobs, cush], axis=1).mean(axis=1).where(costs.notna() & parts.jobs.notna())
+        s3 = (100 + 10 * comp).rolling(3, min_periods=3).mean()
+        last = s3.last_valid_index()
+        if last is None: return None
+        p = parts.loc[last].dropna().sort_values()
+        ago = s3.get(last - pd.DateOffset(years=1))
+        out.append({'name': name, 'date': last.strftime('%Y-%m-%d'), 'v': round(float(s3[last]), 1),
+                    'chg12': None if ago is None or pd.isna(ago) else round(float(s3[last] - ago), 1),
+                    'band': band_sq(float(s3[last])), 'top': LBL[p.index[-1]], 'top_z': round(float(p.iloc[-1]), 1),
+                    'low': LBL[p.index[0]], 'low_z': round(float(p.iloc[0]), 1)})
+    return out
+
 def rows(d, cols):
     d = d[cols]; d = d[d.notna().any(axis=1)]
     return [{'date': ix.strftime('%Y-%m-%d'), **{k: (None if pd.isna(r[k]) else round(float(r[k]), 2)) for k in cols}} for ix, r in d.iterrows()]
@@ -119,12 +153,13 @@ def main():
         'hist': [{'d': i.strftime('%Y-%m-%d'), 'sq': r1(r.sq), 'td': r1(r.td)} for i, r in hist.iterrows()],
         'sqparts': {'date': sqm_date.strftime('%Y-%m-%d'), 'z': {k: r1(sqm[k]) for k in scols[:10]}},
         'tdparts': {'date': tdm_date.strftime('%Y-%m-%d'), 'z': {k: r1(tdm[k]) for k in tcols[:4]}},
+        'metro': metro(df, sq),
     }
     json.dump(data, open(os.path.join(outdir, 'public_data.json'), 'w'))
     if tmpl:
         html = open(tmpl).read().replace('__DATA__', json.dumps(data).replace('</', '<\\/'))
         open(os.path.join(outdir, 'public.html'), 'w').write(html)
-    print(json.dumps({'squeeze_3m': data['sq'], 'trade_down_3m': data['td'], 'position': data['position'], 'mood': data['mood']}))
+    print(json.dumps({'squeeze_3m': data['sq'], 'trade_down_3m': data['td'], 'position': data['position'], 'mood': data['mood'], 'metro': data['metro']}))
 
 if __name__ == '__main__':
     main()

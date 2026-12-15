@@ -125,6 +125,26 @@ b{font-weight:600}
   <div><h2>Where shoppers are and aren't trading down</h2><p class="mut" id="tdnote"></p><div id="tdbars"></div></div>
 </div></section>
 
+
+<style>
+.metro .gt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.metro .gt th.n{text-align:right}
+.mb{position:relative;height:12px;background:var(--panel);min-width:90px}
+.mb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mut)}
+.mb span{position:absolute;top:0;bottom:0;background:var(--car)}
+.mb span.lo{background:var(--pru)}
+.metro .gt td{vertical-align:middle}
+@media(max-width:560px){.metro .gt .hide-s{display:none}}
+</style>
+<section class="plate metro" id="metrosec" hidden><div class="w">
+  <h2>Six metros against the U.S.</h2>
+  <p class="mut" id="metronote"></p>
+  <table class="gt" id="metrotbl">
+    <thead><tr><th>Metro</th><th class="n">Gap to U.S.</th><th class="hide-s"></th><th class="n hide-s">12-month change</th><th>Biggest pressure</th><th class="hide-s">Most relief</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="mut" style="margin-top:10px">A metro version of the Squeeze, built from local food-at-home, rent and gas prices and the local unemployment rate. Savings and credit have no metro data, so they stay national. It uses fewer inputs than the national index, so read each metro's gap to the U.S. on the same inputs, not its level. Unemployment is scored against each metro's own 2011–2019 pace, when it fell almost every year, so a job market that has stopped improving reads as pressure. BLS stopped publishing metro home energy prices after 2024, and Los Angeles data isn't available after a 2018 redesign.</p>
+</div></section>
 <section class="plate"><div class="w">
   <h2>Both indexes since 2011</h2>
   <p class="mut">3-month averages. The darker block covers March 2020 to December 2022, when closures, stimulus and the chip shortage bent every spending pattern.</p>
@@ -265,6 +285,16 @@ function stacked(host, rows, opt){
 const pairs = D.pairs.map(r => ({d:r.d, sq:r.sq, td:r.td, p:r.p}));
 const used = ['Retrenching','Absorbing','Steady','Choosing Value','Spending Freely'].filter(p => pairs.some(r => r.p === p));
 $('key').innerHTML = used.map(p => `<span><i style="background:${POSC[p]}"></i>${esc(p)}</span>`).join('');
+if (D.metro && D.metro.length) {
+  const us = D.metro.find(r => r.name.startsWith('U.S.')), rows = D.metro.filter(r => r !== us).map(r => ({...r, gap: +(r.v - us.v).toFixed(1)})).sort((a,b) => b.gap - a.gap);
+  const mx = Math.max(5, ...rows.map(r => Math.abs(r.gap)));
+  $('metronote').textContent = `3-month averages through ${mon(us.date)}. Positive means more budget pressure than the U.S. as a whole.`;
+  $('metrotbl').tBodies[0].innerHTML = rows.map(r => {
+    const w = Math.abs(r.gap) / mx * 50, left = r.gap >= 0 ? 50 : 50 - w;
+    return `<tr><td>${esc(r.name)}</td><td class="n"><b class="${r.gap >= 3 ? 'hot' : ''}">${sg(r.gap)}</b></td><td class="hide-s"><div class="mb"><span class="${r.gap < 0 ? 'lo' : ''}" style="left:${left}%;width:${w}%"></span></div></td><td class="n hide-s">${r.chg12 == null ? 'n/a' : sg(r.chg12)}</td><td>${esc(r.top)}</td><td class="hide-s">${esc(r.low)}</td></tr>`;
+  }).join('');
+  $('metrosec').hidden = false;
+}
 document.querySelectorAll('#positions tr[data-p]').forEach(tr => {
   const p = tr.dataset.p, c = tr.cells[0];
   c.innerHTML = `<i style="background:${POSC[p]}"></i>${esc(p)}` + (p === D.position ? '<span class="tag">Now</span>' : '') + `<span class="cond">${esc(tr.cells[1].textContent)}</span>`;
