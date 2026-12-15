@@ -26,7 +26,7 @@ b{font-weight:600}
 <style>
 .top{border-bottom:1px solid var(--line);padding:16px 0;font-size:14px;color:var(--mut)}
 .hero{padding:34px 0 10px}
-.hero h1{font-size:clamp(32px,5vw,50px);max-width:24ch}
+.hero h1{font-size:clamp(32px,5vw,50px);max-width:30ch;text-wrap:balance}
 .lede{font-size:19px;max-width:none;margin:18px 0 0}
 .sum{margin:10px 0 0;color:var(--ink)}
 </style>
@@ -68,7 +68,7 @@ b{font-weight:600}
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}
-.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.bar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:3px 0}
 .bar.p{font-weight:600;margin-top:8px}
 .trk{position:relative;height:14px;background:var(--panel)}
 .trk::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mut)}
@@ -127,8 +127,8 @@ const D = JSON.parse(document.getElementById('d').textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const mon = d => MON[+d.slice(5,7) - 1] + ' ' + d.slice(0,4);
-const short = d => MON[+d.slice(5,7) - 1].slice(0,3) + ' ' + d.slice(2,4);
+const mon = d => MON[+d.slice(5,7) - 1] + '\u00a0' + d.slice(0,4);
+const short = d => MON[+d.slice(5,7) - 1].slice(0,3) + '\u00a0' + d.slice(2,4);
 const f1 = v => v == null ? 'n/a' : v.toFixed(1);
 const sg = v => v == null ? 'n/a' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
 const hot = v => v >= 105;
@@ -175,7 +175,7 @@ $('sqnote').textContent = `How far each input sits from its 2011–2019 normal, 
 const TDL = [['eat_in','Eat in vs. eat out'],['value_goods','Value vs. specialty goods'],['secondhand','Secondhand vs. new apparel'],['used_vs_new','Used vs. new vehicles']];
 $('tdbars').innerHTML = bars(TDL, D.tdparts.z);
 $('tdnote').textContent = `Each pillar's pace of shift to the cheaper option vs. its 2011–2019 pace, in standard deviations, ${mon(D.tdparts.date)}. Right means faster than normal.`;
-$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${esc(D.pulled)}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
+$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${mon(D.pulled).replace('\u00a0', '\u00a0' + (+D.pulled.slice(8,10)) + ',\u00a0')}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
 
 const POSC = {Retrenching:'var(--car)', Absorbing:'color-mix(in srgb,var(--car) 45%,var(--bg))', Steady:'var(--line)', 'Choosing Value':'var(--pru)', 'Spending Freely':'color-mix(in srgb,var(--pru) 45%,var(--bg))'};
 const NS = 'http://www.w3.org/2000/svg';
@@ -191,8 +191,8 @@ function stacked(host, rows, opt){
     const top = i * (ph + gt) + gt, vs = rows.map(r => r[k]).filter(v => v != null);
     const lo = Math.min(88, Math.floor(Math.min(...vs) - 2)), hi = Math.max(112, Math.ceil(Math.max(...vs) + 2));
     const y = v => top + ph - (v - lo) / (hi - lo) * ph;
-    if (opt.shade) el('rect', {x:x(opt.shade[0]), y:top, width:Math.max(0, x(opt.shade[1]) - x(opt.shade[0])), height:ph, fill:'var(--line)', opacity:.7}, svg);
     el('rect', {x:ml, y:y(105), width:W-ml-mr, height:y(95)-y(105), fill:'var(--panel)'}, svg);
+    if (opt.shade) el('rect', {x:x(opt.shade[0]), y:top, width:Math.max(0, x(opt.shade[1]) - x(opt.shade[0])), height:ph, fill:'var(--mut)', opacity:.14}, svg);
     for (let v = Math.ceil(lo/10)*10; v <= hi; v += 10) { el('line', {x1:ml, x2:W-mr, y1:y(v), y2:y(v), stroke:'var(--line)'}, svg); el('text', {x:ml-6, y:y(v)+4, 'text-anchor':'end'}, svg).textContent = v; }
     el('text', {x:ml, y:top-9, style:'fill:var(--ink);font-weight:600;font-size:13px'}, svg).textContent = name;
     let dpath = '', pen = false;
