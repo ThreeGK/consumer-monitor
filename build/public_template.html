@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Shopper Squeeze Index &amp; The Trade Down Monitor</title>
+<meta name="claude:search" content="A monthly public monitor of two consumer indexes built from federal data: the Shopper Squeeze Index, which measures pressure on household budgets, and the Trade Down Monitor, which measures shifts to cheaper options. It shows the latest readings, a 24-month chart, what is driving each reading, and the history since 2011, set in a clean scientific-plate style.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mut:light-dark(#5b6170,#9aa1ad);--line:light-dark(#e3e5ea,#262b33);--panel:light-dark(#f6f7f9,#161a21);--car:light-dark(#c1121f,#ff5a62);--pru:light-dark(#0b4f8a,#6fb1ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2{font-weight:600;line-height:1.08;margin:0}
+h2{font-size:24px;margin-bottom:6px}
+.mut{color:var(--mut);font-size:14px}
+b{font-weight:600}
+.hot{color:var(--car)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);padding:16px 0;font-size:14px;color:var(--mut)}
+.hero{padding:34px 0 10px}
+.hero h1{font-size:clamp(32px,5vw,50px);max-width:24ch}
+.lede{font-size:19px;max-width:none;margin:18px 0 0}
+.sum{margin:10px 0 0;color:var(--ink)}
+</style>
+<div class="top"><div class="w">The Shopper Squeeze Index &amp; The Trade Down Monitor · Gregg Katz · Updated monthly from public federal data</div></div>
+<section class="hero"><div class="w">
+  <h1 id="h1"></h1>
+  <p class="lede" id="lede"></p>
+  <p class="sum" id="sum1"></p>
+  <p class="sum" id="sum2"></p>
+</div></section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin:28px 0 8px}
+.fig{background:var(--bg);padding:16px 18px 18px;display:flex;flex-direction:column}
+.fig .k{font-size:13px;color:var(--mut);min-height:2.7em}
+.fig .v{font-size:44px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig .t{font-weight:600;margin-top:2px}
+.fig .c{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:6px}
+@media(max-width:900px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.figs{grid-template-columns:minmax(0,1fr)}.fig .k{min-height:0}}
+</style>
+<div class="w"><div class="figs" id="figs"></div></div>
+
+<style>
+.plate{padding:26px 0}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-family:Literata,Georgia,serif;font-size:12px;fill:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.12);padding:8px 10px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:8px 0 0}
+.key i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="plate"><div class="w">
+  <h2>Pressure and trade-down, last 24 months</h2>
+  <p class="mut">3-month averages on separate panels, because the two rarely move together. The shaded band is the normal range, 95 to 105. The strip names each month's position.</p>
+  <div class="chart" id="c24"></div>
+  <div class="key" id="key"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.bar.p{font-weight:600;margin-top:8px}
+.trk{position:relative;height:14px;background:var(--panel)}
+.trk::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mut)}
+.trk span{position:absolute;top:0;bottom:0;background:var(--mut)}
+.bar.p .trk span{background:var(--ink)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="plate" style="background:var(--panel)"><div class="w two">
+  <div><h2>What is driving the Squeeze</h2><p class="mut" id="sqnote"></p><div id="sqbars"></div></div>
+  <div><h2>Where shoppers are and aren't trading down</h2><p class="mut" id="tdnote"></p><div id="tdbars"></div></div>
+</div></section>
+
+<section class="plate"><div class="w">
+  <h2>Both indexes since 2011</h2>
+  <p class="mut">3-month averages. The darker block covers March 2020 to December 2022, when closures, stimulus and the chip shortage bent every spending pattern.</p>
+  <div class="chart" id="chist"></div>
+</div></section>
+
+<style>
+.meth{border-top:2px solid var(--ink);padding:26px 0 40px}
+.meth .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.meth h3{font-size:17px;font-weight:600;margin:14px 0 4px}
+.meth p,.meth li{font-size:15.5px;max-width:68ch;margin:0 0 8px}
+.meth ul{padding-left:18px;margin:0}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
+footer a{color:var(--pru)}
+</style>
+<section class="meth"><div class="w">
+  <h2>How it's built</h2>
+  <div class="cols">
+    <div>
+      <h3>The Shopper Squeeze Index</h3>
+      <p>Ten federal series in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, credit card delinquency and required debt payments as a share of income.</p>
+      <h3>The Trade Down Monitor</h3>
+      <p>Four pillars, each the same need met at two price points, adjusted for each side's own prices: food at home vs. restaurants (40%), dollar stores vs. clothing and furniture stores (20%), resale vs. new clothing (20%) and used vs. new vehicles (20%). Each pillar measures the 12-month change in the value share, scored against its own 2011–2019 pace, so the index catches acceleration.</p>
+    </div>
+    <div>
+      <h3>Scoring</h3>
+      <p>Every input is scored against its 2011–2019 average and spread and capped at ±3. Index = 100 + 10 × the weighted score, so 100 is the 2011–2019 normal and every 10 points is one standard deviation. Headlines are 3-month averages. Positions only change when a reading leaves the 95 to 105 range.</p>
+      <h3>Limits</h3>
+      <ul>
+        <li>National dollar totals. Higher-income households do a large share of the spending, so a steady total can sit on top of real strain lower down the income scale.</li>
+        <li>Census counts sales by store type, so trading down inside one store, to private label or a smaller pack, doesn't show.</li>
+        <li>The two indexes have correlated at about 0.2 since 2011. Pressure has not been a usable forecast of trade-down.</li>
+        <li>Retail and price data get revised, and recent months can move.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+<footer><div class="w" id="foot"></div></footer>
+
+<script type="application/json" id="d">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('d').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const mon = d => MON[+d.slice(5,7) - 1] + ' ' + d.slice(0,4);
+const short = d => MON[+d.slice(5,7) - 1].slice(0,3) + ' ' + d.slice(2,4);
+const f1 = v => v == null ? 'n/a' : v.toFixed(1);
+const sg = v => v == null ? 'n/a' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+const hot = v => v >= 105;
+const READ = {Retrenching:'Pressure and a shift to cheaper formats are showing at the same time.', Absorbing:'The pressure hasn\'t changed where people spend yet, which puts savings and credit on watch.', 'Choosing Value':'Value-seeking is running ahead of any budget stress.', 'Spending Freely':'Neither pressure nor a shift to value is showing.', Steady:'Neither reading is far enough from normal to call a direction.'};
+const moodW = g => g >= 20 ? 'people feel far worse than their budgets show' : g >= 10 ? 'people feel noticeably worse than their budgets show' : g > -10 ? 'how people feel roughly matches their budgets' : 'people feel better than their budgets show';
+
+$('h1').textContent = `Shoppers are ${D.position.toLowerCase()}: budget pressure at ${f1(D.sq.v)}, trade-down at ${f1(D.td.v)}`;
+$('lede').innerHTML = `On 3-month averages, the Shopper Squeeze Index reads <b class="${hot(D.sq.v)?'hot':''}">${f1(D.sq.v)} (${esc(D.sq.band.toLowerCase())})</b> through ${mon(D.sq.date)} and the Trade Down Monitor reads <b class="${hot(D.td.v)?'hot':''}">${f1(D.td.v)} (${esc(D.td.band.toLowerCase())})</b> through ${mon(D.td.date)}. ${READ[D.position]}`;
+
+const HI = {food_home:'food prices', rent:'rent', gasoline:'gas prices', home_energy:'home energy bills', real_wages:'weak real wages', unemployment:'rising unemployment', jobless_claims:'jobless claims', saving_rate:'a thin saving rate', card_delinq:'card delinquencies', debt_service:'debt payments'};
+const LO = {food_home:'food prices', rent:'rent growth', gasoline:'gas prices', home_energy:'home energy bills', real_wages:'real wage growth', unemployment:'the job market', jobless_claims:'jobless claims', saving_rate:'the saving rate', card_delinq:'card delinquencies', debt_service:'debt payments relative to income'};
+const sz = Object.entries(D.sqparts.z).filter(([,v]) => v != null).sort((a,b) => b[1]-a[1]);
+const top = sz.filter(([,v]) => v >= .5).slice(0,2).map(([k]) => HI[k]);
+const low = sz[sz.length-1];
+let s1 = top.length ? `In ${mon(D.sqparts.date)}, budget pressure came mostly from ${top.join(' and ')}.` : `In ${mon(D.sqparts.date)}, no single input pushed budget pressure far from normal.`;
+if (low && low[1] <= -.5) s1 += ` ${LO[low[0]].replace(/^./, c => c.toUpperCase())} gave the most relief.`;
+const NM = {eat_in:'food (eating in vs. eating out)', value_goods:'general goods (dollar stores vs. specialty stores)', secondhand:'clothing (resale vs. new)', used_vs_new:'cars (used vs. new)'};
+const tz = Object.entries(D.tdparts.z).filter(([,v]) => v != null);
+const up = tz.filter(([,v]) => v >= .25).map(([k]) => NM[k]), dn = tz.filter(([,v]) => v <= -.25).map(([k]) => NM[k]);
+const list = a => a.length < 3 ? a.join(' and ') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1];
+s1 += up.length ? ` On the spending side, ${mon(D.tdparts.date)} showed trading down in ${list(up)}.` : ` On the spending side, no category was trading down faster than normal in ${mon(D.tdparts.date)}.`;
+if (dn.length) s1 += ` ${list(dn).replace(/^./, c => c.toUpperCase())} ${dn.length > 1 ? 'were' : 'was'} moving toward the pricier option.`;
+$('sum1').textContent = s1;
+$('sum2').textContent = `Over the past 12 months the Squeeze has moved ${sg(D.sq.chg12)} points and Trade Down ${sg(D.td.chg12)}. Consumer sentiment reads ${f1(Math.abs(D.mood.gap))} points ${D.mood.gap >= 0 ? 'worse' : 'better'} than the hard data: ${moodW(D.mood.gap)}.`;
+
+const POSD = {Retrenching:'Pressure and trading down', Absorbing:'Pressure up, spending unchanged', Steady:'No clear signal', 'Choosing Value':'Trading down by choice', 'Spending Freely':'Pricier options gaining'};
+const moodS = g => g >= 20 ? 'Far worse than budgets show' : g >= 10 ? 'Noticeably worse than budgets show' : g > -10 ? 'Roughly matches budgets' : 'Better than budgets show';
+const figs = [
+  ['Shopper Squeeze Index, 3-month average', f1(D.sq.v), D.sq.band, `${sg(D.sq.chg12)} vs. a year earlier · ${mon(D.sq.date)}`, hot(D.sq.v)],
+  ['Trade Down Monitor, 3-month average', f1(D.td.v), D.td.band, `${sg(D.td.chg12)} vs. a year earlier · ${mon(D.td.date)}`, hot(D.td.v)],
+  ['Where the consumer sits', D.position, POSD[D.position], 'Combines the two readings', D.position === 'Retrenching'],
+  ['Mood Gap', sg(D.mood.gap), moodS(D.mood.gap), `Sentiment minus the hard data · ${mon(D.mood.date)}`, false]
+];
+$('figs').innerHTML = figs.map(([k,v,t,c,h]) => `<div class="fig"><div class="k">${esc(k)}</div><div class="v${h?' hot':''}">${esc(v)}</div>${t?`<div class="t${h?' hot':''}">${esc(t)}</div>`:''}<div class="c">${esc(c)}</div></div>`).join('');
+
+const SQL = [['costs','Essential costs',1],['food_home','Food at home'],['rent','Rent'],['gasoline','Gasoline'],['home_energy','Home energy'],['income_jobs','Income and jobs',1],['real_wages','Real wages'],['unemployment','Unemployment'],['jobless_claims','Jobless claims'],['cushion_credit','Cushion and credit',1],['saving_rate','Saving rate'],['card_delinq','Card delinquency'],['debt_service','Debt payments vs. income']];
+const pill = {costs:['food_home','rent','gasoline','home_energy'], income_jobs:['real_wages','unemployment','jobless_claims'], cushion_credit:['saving_rate','card_delinq','debt_service']};
+const zz = {...D.sqparts.z};
+for (const [p, ks] of Object.entries(pill)) { const v = ks.map(k => zz[k]).filter(x => x != null); zz[p] = v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }
+const bars = (rows, z) => rows.map(([k,l,p]) => { const v = z[k]; const w = v == null ? 0 : Math.min(3, Math.abs(v)) / 3 * 50; const left = v == null || v >= 0 ? 50 : 50 - w;
+  return `<div class="bar${p?' p':''}"><span>${esc(l)}</span><span class="trk"><span style="left:${left}%;width:${w}%"></span></span><span class="num">${v == null ? 'n/a' : sg(v)}</span></div>`; }).join('');
+$('sqbars').innerHTML = bars(SQL, zz);
+$('sqnote').textContent = `How far each input sits from its 2011–2019 normal, in standard deviations, ${mon(D.sqparts.date)}. Right means more pressure.`;
+const TDL = [['eat_in','Eat in vs. eat out'],['value_goods','Value vs. specialty goods'],['secondhand','Secondhand vs. new apparel'],['used_vs_new','Used vs. new vehicles']];
+$('tdbars').innerHTML = bars(TDL, D.tdparts.z);
+$('tdnote').textContent = `Each pillar's pace of shift to the cheaper option vs. its 2011–2019 pace, in standard deviations, ${mon(D.tdparts.date)}. Right means faster than normal.`;
+$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${esc(D.pulled)}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
+
+const POSC = {Retrenching:'var(--car)', Absorbing:'color-mix(in srgb,var(--car) 45%,var(--bg))', Steady:'var(--line)', 'Choosing Value':'var(--pru)', 'Spending Freely':'color-mix(in srgb,var(--pru) 45%,var(--bg))'};
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, at, parent){ const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+function stacked(host, rows, opt){
+  host.replaceChildren();
+  const W = host.clientWidth || 700, ph = Math.max(130, Math.min(190, W * .24)), gt = 26, ml = 34, mr = 42;
+  const strip = opt.strip ? 34 : 0, H = 2 * (ph + gt) + 22 + strip;
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, height:H, role:'img', 'aria-label':opt.label}, host);
+  const t0 = +new Date(rows[0].d), t1 = +new Date(rows[rows.length-1].d);
+  const x = d => ml + (W - ml - mr) * ((+new Date(d)) - t0) / Math.max(1, t1 - t0);
+  [['sq','Shopper Squeeze Index: budget pressure','var(--car)'],['td','Trade Down Monitor: shift to cheaper options','var(--pru)']].forEach(([k,name,col], i) => {
+    const top = i * (ph + gt) + gt, vs = rows.map(r => r[k]).filter(v => v != null);
+    const lo = Math.min(88, Math.floor(Math.min(...vs) - 2)), hi = Math.max(112, Math.ceil(Math.max(...vs) + 2));
+    const y = v => top + ph - (v - lo) / (hi - lo) * ph;
+    if (opt.shade) el('rect', {x:x(opt.shade[0]), y:top, width:Math.max(0, x(opt.shade[1]) - x(opt.shade[0])), height:ph, fill:'var(--line)', opacity:.7}, svg);
+    el('rect', {x:ml, y:y(105), width:W-ml-mr, height:y(95)-y(105), fill:'var(--panel)'}, svg);
+    for (let v = Math.ceil(lo/10)*10; v <= hi; v += 10) { el('line', {x1:ml, x2:W-mr, y1:y(v), y2:y(v), stroke:'var(--line)'}, svg); el('text', {x:ml-6, y:y(v)+4, 'text-anchor':'end'}, svg).textContent = v; }
+    el('text', {x:ml, y:top-9, style:'fill:var(--ink);font-weight:600;font-size:13px'}, svg).textContent = name;
+    let dpath = '', pen = false;
+    rows.forEach(r => { if (r[k] == null) { pen = false; return; } dpath += (pen ? 'L' : 'M') + x(r.d).toFixed(1) + ',' + y(r[k]).toFixed(1); pen = true; });
+    el('path', {d:dpath, fill:'none', stroke:col, 'stroke-width':2.5}, svg);
+    const last = [...rows].reverse().find(r => r[k] != null);
+    el('circle', {cx:x(last.d), cy:y(last[k]), r:4, fill:col}, svg);
+    el('text', {x:x(last.d)+7, y:y(last[k])+4, style:'fill:var(--ink);font-weight:600;font-size:13px'}, svg).textContent = f1(last[k]);
+  });
+  const ay = 2 * (ph + gt) + 14, n = Math.max(3, Math.floor(W / 110)), step = Math.max(1, Math.round(rows.length / n));
+  rows.forEach((r, i) => { if (i % step === 0) el('text', {x:x(r.d), y:ay, 'text-anchor':'middle'}, svg).textContent = opt.year ? r.d.slice(0,4) : short(r.d); });
+  if (opt.strip) {
+    const sw = rows.length > 1 ? x(rows[1].d) - x(rows[0].d) : 10;
+    rows.filter(r => r.p).forEach(r => el('rect', {x:x(r.d)-sw/2+1, y:ay+10, width:Math.max(2, sw-2), height:16, fill:POSC[r.p]}, svg));
+  }
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; host.appendChild(tip);
+  svg.addEventListener('pointermove', ev => {
+    const bb = svg.getBoundingClientRect(), px = (ev.clientX - bb.left) * W / bb.width;
+    let best = rows[0]; for (const r of rows) if (Math.abs(x(r.d) - px) < Math.abs(x(best.d) - px)) best = r;
+    tip.textContent = ''; [mon(best.d), 'Shopper Squeeze: ' + f1(best.sq), 'Trade Down: ' + f1(best.td)].concat(best.p ? ['Position: ' + best.p] : []).forEach(t => { const d = document.createElement('div'); d.textContent = t; tip.appendChild(d); });
+    tip.hidden = false; const hx = ev.clientX - host.getBoundingClientRect().left;
+    tip.style.left = Math.max(0, Math.min(host.clientWidth - tip.offsetWidth, hx + 12)) + 'px'; tip.style.top = (ev.clientY - host.getBoundingClientRect().top - tip.offsetHeight - 10) + 'px';
+  });
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+const pairs = D.pairs.map(r => ({d:r.d, sq:r.sq, td:r.td, p:r.p}));
+const used = ['Retrenching','Absorbing','Steady','Choosing Value','Spending Freely'].filter(p => pairs.some(r => r.p === p));
+$('key').innerHTML = used.map(p => `<span><i style="background:${POSC[p]}"></i>${esc(p)}</span>`).join('');
+const draw = () => {
+  stacked($('c24'), pairs, {strip:true, label:'Two stacked line charts of the Shopper Squeeze and Trade Down 3-month averages over the last 24 months, each against a shaded normal range, with a strip naming the position each month.'});
+  stacked($('chist'), D.hist, {shade:['2020-03-01','2022-12-01'], year:true, label:'Two stacked line charts of the Shopper Squeeze and Trade Down 3-month averages since 2011.'});
+};
+draw();
+let lastW = 0;
+const ro = new ResizeObserver(() => { const w = $('c24').clientWidth; if (w !== lastW) { lastW = w; draw(); } }); ro.observe($('c24'));
+}
+</script>
+</body>
+</html>
