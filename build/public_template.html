@@ -67,6 +67,50 @@ b{font-weight:600}
 </div></section>
 
 <style>
+.guide{border-top:1px solid var(--line)}
+.gt{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.45;margin-top:10px}
+.gt th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}
+.gt td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+.gt td:first-child{white-space:nowrap;font-weight:600}
+.gt i{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
+.gt tr.now td{background:var(--panel)}
+.gt .tag{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--car)}
+.guide .note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.gt i{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mut) 45%,transparent)}
+.gt .cond{display:none;font-weight:400;font-size:13px;color:var(--mut);white-space:normal;margin-top:2px}
+@media(max-width:560px){#positions th:nth-child(2),#positions td:nth-child(2){display:none}#positions .cond{display:block}#positions td:first-child{white-space:normal;width:42%}}
+</style>
+<section class="plate guide"><div class="w two">
+  <div>
+    <h2>How to read the scores</h2>
+    <p class="mut">100 is the 2011–2019 normal. Every 10 points is one standard deviation.</p>
+    <table class="gt" id="bands">
+      <thead><tr><th>Range</th><th>Shopper Squeeze</th><th>Trade Down</th></tr></thead>
+      <tbody>
+        <tr data-lo="-1e9" data-hi="95"><td>Below 95</td><td>Easing</td><td>Premium Gaining: pricier options gaining faster than usual</td></tr>
+        <tr data-lo="95" data-hi="105"><td>95 to 105</td><td>Normal</td><td>Normal</td></tr>
+        <tr data-lo="105" data-hi="115"><td>105 to 115</td><td>Elevated</td><td>Trading Down</td></tr>
+        <tr data-lo="115" data-hi="1e9"><td>115 and above</td><td>High</td><td>Sharp Trade Down</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2>The five positions</h2>
+    <p class="mut">The two readings combined. Each month's position is the colored strip under the 24-month chart.</p>
+    <table class="gt" id="positions">
+      <thead><tr><th>Position</th><th>When</th><th>What it means for retail real estate</th></tr></thead>
+      <tbody>
+        <tr data-p="Retrenching"><td>Retrenching</td><td>Squeeze 105+, Trade Down 105+</td><td>Pressure and a shift to cheaper formats at once. Value-anchored centers and grocery gain. Full-service restaurants and specialty tenants carry the credit risk.</td></tr>
+        <tr data-p="Absorbing"><td>Absorbing</td><td>Squeeze 105+, Trade Down under 105</td><td>Under pressure but still spending where they did. Savings and credit cover the gap, so watch both.</td></tr>
+        <tr data-p="Choosing Value"><td>Choosing Value</td><td>Squeeze under 105, Trade Down 105+</td><td>Value-seeking without unusual budget stress. Habit or preference, and good for value formats.</td></tr>
+        <tr data-p="Spending Freely"><td>Spending Freely</td><td>Squeeze under 105, Trade Down under 95</td><td>No unusual pressure, and pricier options gaining share. Discretionary and experiential tenants have the tailwind.</td></tr>
+        <tr data-p="Steady"><td>Steady</td><td>Squeeze under 105, Trade Down 95 to 105</td><td>Both readings inside the normal range. No call either way.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}
 .bar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;padding:3px 0}
 .bar.p{font-weight:600;margin-top:8px}
@@ -221,6 +265,18 @@ function stacked(host, rows, opt){
 const pairs = D.pairs.map(r => ({d:r.d, sq:r.sq, td:r.td, p:r.p}));
 const used = ['Retrenching','Absorbing','Steady','Choosing Value','Spending Freely'].filter(p => pairs.some(r => r.p === p));
 $('key').innerHTML = used.map(p => `<span><i style="background:${POSC[p]}"></i>${esc(p)}</span>`).join('');
+document.querySelectorAll('#positions tr[data-p]').forEach(tr => {
+  const p = tr.dataset.p, c = tr.cells[0];
+  c.innerHTML = `<i style="background:${POSC[p]}"></i>${esc(p)}` + (p === D.position ? '<span class="tag">Now</span>' : '') + `<span class="cond">${esc(tr.cells[1].textContent)}</span>`;
+  if (p === D.position) tr.classList.add('now');
+});
+document.querySelectorAll('#bands tr[data-lo]').forEach(tr => {
+  const lo = +tr.dataset.lo, hi = +tr.dataset.hi, inb = v => v >= lo && v < hi;
+  const sq = inb(+f1(D.sq.v)), td = inb(+f1(D.td.v));
+  if (sq) tr.cells[1].insertAdjacentHTML('beforeend', '<span class="tag">Now</span>');
+  if (td) tr.cells[2].insertAdjacentHTML('beforeend', '<span class="tag">Now</span>');
+  if (sq || td) tr.classList.add('now');
+});
 const draw = () => {
   stacked($('c24'), pairs, {strip:true, label:'Two stacked line charts of the Shopper Squeeze and Trade Down 3-month averages over the last 24 months, each against a shaded normal range, with a strip naming the position each month.'});
   stacked($('chist'), D.hist, {shade:['2020-03-01','2022-12-01'], year:true, label:'Two stacked line charts of the Shopper Squeeze and Trade Down 3-month averages since 2011.'});
