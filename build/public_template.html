@@ -20,6 +20,12 @@ b{font-weight:600}
 .hot{color:var(--car)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<meta property="og:title" content="The Shopper Squeeze Index &amp; The Trade Down Monitor">
+<meta property="og:description" content="Two monthly readings on household budget pressure and the shift to cheaper options, built from public federal data.">
+<meta property="og:image" content="https://data.thecornerofmainandmain.com/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:url" content="https://data.thecornerofmainandmain.com/">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 
@@ -45,6 +51,8 @@ b{font-weight:600}
 .fig .v{font-size:44px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
 .fig .t{font-weight:600;margin-top:2px}
 .fig .c{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:6px}
+.fig svg.gauge{display:block;width:100%;max-width:220px;height:auto;margin:6px 0 2px;overflow:visible}
+.fig svg.gauge text{font:12px Literata,Georgia,serif;fill:var(--mut)}
 @media(max-width:900px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.figs{grid-template-columns:minmax(0,1fr)}.fig .k{min-height:0}}
 </style>
@@ -221,12 +229,24 @@ $('sum2').textContent = `Over the past 12 months the Squeeze has moved ${sg(D.sq
 const POSD = {Retrenching:'Pressure and trading down', Absorbing:'Pressure up, spending unchanged', Steady:'No clear signal', 'Choosing Value':'Trading down by choice', 'Spending Freely':'Pricier options gaining'};
 const moodS = g => g >= 20 ? 'Far worse than budgets show' : g >= 10 ? 'Noticeably worse than budgets show' : g > -10 ? 'Roughly matches budgets' : 'Better than budgets show';
 const figs = [
-  ['Shopper Squeeze Index, 3-month average', f1(D.sq.v), D.sq.band, `${sg(D.sq.chg12)} vs. a year earlier · ${mon(D.sq.date)}`, hot(D.sq.v)],
-  ['Trade Down Monitor, 3-month average', f1(D.td.v), D.td.band, `${sg(D.td.chg12)} vs. a year earlier · ${mon(D.td.date)}`, hot(D.td.v)],
+  ['Shopper Squeeze Index, 3-month average', f1(D.sq.v), D.sq.band, `${sg(D.sq.chg12)} vs. a year earlier · ${mon(D.sq.date)}`, hot(D.sq.v), [D.sq.v,'sq']],
+  ['Trade Down Monitor, 3-month average', f1(D.td.v), D.td.band, `${sg(D.td.chg12)} vs. a year earlier · ${mon(D.td.date)}`, hot(D.td.v), [D.td.v,'td']],
   ['Where the consumer sits', D.position, POSD[D.position], 'Combines the two readings', D.position === 'Retrenching'],
   ['Mood Gap', sg(D.mood.gap), moodS(D.mood.gap), `Sentiment minus the hard data · ${mon(D.mood.date)}`, false]
 ];
-$('figs').innerHTML = figs.map(([k,v,t,c,h]) => `<div class="fig"><div class="k">${esc(k)}</div><div class="v${h?' hot':''}">${esc(v)}</div>${t?`<div class="t${h?' hot':''}">${esc(t)}</div>`:''}<div class="c">${esc(c)}</div></div>`).join('');
+const GC = {sq:['color-mix(in srgb,var(--pru) 30%,var(--bg))','color-mix(in srgb,var(--mut) 25%,var(--bg))','color-mix(in srgb,var(--car) 40%,var(--bg))','var(--car)'],
+  td:['color-mix(in srgb,var(--mut) 42%,var(--bg))','color-mix(in srgb,var(--mut) 18%,var(--bg))','color-mix(in srgb,var(--pru) 50%,var(--bg))','var(--pru)']};
+function gauge(v, kind){
+  const lo = 85, hi = 125, cx = 110, cy = 104, R = 80, sw = 16, ang = x => Math.PI * (1 - (Math.min(Math.max(x, lo), hi) - lo) / (hi - lo));
+  const pt = (a, r) => [cx + r * Math.cos(a), cy - r * Math.sin(a)].map(n => n.toFixed(1)).join(' ');
+  const e = [lo, 95, 105, 115, hi];
+  let s = e.slice(0,4).map((x,i) => `<path d="M ${pt(ang(x),R)} A ${R} ${R} 0 0 1 ${pt(ang(e[i+1]),R)}" fill="none" stroke="${GC[kind][i]}" stroke-width="${sw}"/>`).join('');
+  s += [95,105,115].map(x => `<line x1="${pt(ang(x),R+11).split(' ')[0]}" y1="${pt(ang(x),R+11).split(' ')[1]}" x2="${pt(ang(x),R+17).split(' ')[0]}" y2="${pt(ang(x),R+17).split(' ')[1]}" stroke="var(--mut)"/><text x="${pt(ang(x),R+28).split(' ')[0]}" y="${pt(ang(x),R+28).split(' ')[1]}" text-anchor="middle" dominant-baseline="middle">${x}</text>`).join('');
+  const a = ang(v), tip = pt(a, R - 14), px = Math.sin(a) * 5, py = Math.cos(a) * 5;
+  s += `<polygon points="${tip} ${(cx+px).toFixed(1)} ${(cy+py).toFixed(1)} ${(cx-px).toFixed(1)} ${(cy-py).toFixed(1)}" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/>`;
+  return `<svg class="gauge" viewBox="0 -8 220 122" role="img" aria-label="Gauge at ${v.toFixed(1)} on a scale from 85 to 125, normal range 95 to 105">${s}</svg>`;
+}
+$('figs').innerHTML = figs.map(([k,v,t,c,h,g]) => `<div class="fig"><div class="k">${esc(k)}</div>${g ? gauge(g[0], g[1]) : ''}<div class="v${h?' hot':''}">${esc(v)}</div>${t?`<div class="t${h?' hot':''}">${esc(t)}</div>`:''}<div class="c">${esc(c)}</div></div>`).join('');
 
 const SQL = [['costs','Essential costs',1],['food_home','Food at home'],['rent','Rent'],['gasoline','Gasoline'],['home_energy','Home energy'],['income_jobs','Income and jobs',1],['real_wages','Real wages'],['unemployment','Unemployment'],['jobless_claims','Jobless claims'],['cushion_credit','Cushion and credit',1],['saving_rate','Saving rate'],['card_delinq','Card delinquency'],['debt_service','Debt payments vs. income']];
 const pill = {costs:['food_home','rent','gasoline','home_energy'], income_jobs:['real_wages','unemployment','jobless_claims'], cushion_credit:['saving_rate','card_delinq','debt_service']};
