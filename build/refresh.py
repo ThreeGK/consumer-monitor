@@ -110,6 +110,65 @@ def metro(df, sq):
                     'low': LBL[p.index[0]], 'low_z': round(float(p.iloc[0]), 1)})
     return out
 
+
+GAUGE = (85, 125)  # dial range; bands at 95 / 105 / 115
+GAUGE_COLORS = {
+    'sq': ['#b9cbe0', '#d9dce2', '#e8a0a5', '#c1121f'],   # Easing, Normal, Elevated, High
+    'td': ['#c9ccd3', '#e3e5ea', '#86a7c6', '#0b4f8a'],   # Premium gaining, Normal, Trading down, Sharp trade down
+}
+
+def share_image(data, path, fontdir):
+    """Monthly 1200x627 card with both gauges, for LinkedIn and link previews. Drawn at 3x and scaled down."""
+    import math
+    from PIL import Image, ImageDraw, ImageFont
+    S = 3; W, H = 1200 * S, 627 * S
+    try:
+        F = lambda w, size: ImageFont.truetype(os.path.join(fontdir, f'literata-latin-{w}-normal.woff'), size * S)
+        F(400, 10)
+    except Exception:
+        F = lambda w, size: ImageFont.truetype('DejaVuSerif-Bold.ttf' if w == 600 else 'DejaVuSerif.ttf', size * S)
+    ink, mut, line, car, pru = '#10131a', '#5b6170', '#e3e5ea', '#c1121f', '#0b4f8a'
+    im = Image.new('RGB', (W, H), 'white'); d = ImageDraw.Draw(im)
+    MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    mon = lambda s: f"{MON[int(s[5:7]) - 1]} {s[:4]}"
+    P = 64 * S
+    d.rectangle([0, 0, W, 10 * S], fill=ink)
+    d.text((P, 44 * S), 'The Shopper Squeeze Index & The Trade Down Monitor', font=F(400, 22), fill=mut)
+    pos = data['position']
+    d.text((P, 76 * S), f'Shoppers are {pos.lower()}', font=F(600, 46), fill=ink)
+
+    def gauge(cx, title, kind, r):
+        v = r['v']; lo, hi = GAUGE
+        R, w, cy = 158 * S, 30 * S, 412 * S
+        ang = lambda x: 180 - (min(max(x, lo), hi) - lo) / (hi - lo) * 180
+        edges = [lo, 95, 105, 115, hi]
+        for i in range(4):
+            a0, a1 = ang(edges[i]), ang(edges[i + 1])
+            d.arc([cx - R, cy - R, cx + R, cy + R], start=-a0, end=-a1, fill=GAUGE_COLORS[kind][i], width=w)
+        for tv in (95, 105, 115):
+            a = math.radians(ang(tv)); r1, r2 = R + 6 * S, R + 18 * S
+            d.line([cx + r1 * math.cos(a), cy - r1 * math.sin(a), cx + r2 * math.cos(a), cy - r2 * math.sin(a)], fill=mut, width=2 * S)
+            tx, ty = cx + (R + 36 * S) * math.cos(a), cy - (R + 36 * S) * math.sin(a)
+            d.text((tx, ty), str(tv), font=F(400, 18), fill=mut, anchor='mm')
+        a = math.radians(ang(v)); L = R - 30 * S
+        tip = (cx + L * math.cos(a), cy - L * math.sin(a))
+        perp = (math.sin(a) * 9 * S, math.cos(a) * 9 * S)
+        d.polygon([tip, (cx + perp[0], cy + perp[1]), (cx - perp[0], cy - perp[1])], fill=ink)
+        d.ellipse([cx - 16 * S, cy - 16 * S, cx + 16 * S, cy + 16 * S], fill=ink)
+        hotc = car if (kind == 'sq' and v >= 105) else ink
+        d.text((cx, cy + 58 * S), f"{v:.1f}", font=F(600, 52), fill=hotc, anchor='mm')
+        d.text((cx, cy + 104 * S), r['band'], font=F(600, 22), fill=hotc, anchor='mm')
+        d.text((cx, 172 * S), title, font=F(600, 22), fill=car if kind == 'sq' else pru, anchor='mm')
+        d.text((cx, cy + 136 * S), f"3-month average through {mon(r['date'])}", font=F(400, 17), fill=mut, anchor='mm')
+
+    gauge(330 * S, 'Shopper Squeeze: budget pressure', 'sq', data['sq'])
+    gauge(870 * S, 'Trade Down: shift to cheaper options', 'td', data['td'])
+    d.line([P, 573 * S, W - P, 573 * S], fill=line, width=2 * S)
+    g = data['mood']['gap']
+    d.text((P, 598 * S), f"Position: {pos} · Mood Gap {'+' if g > 0 else ''}{g:.1f} · 100 = 2011–2019 normal", font=F(400, 18), fill=mut, anchor='lm')
+    d.text((W - P, 598 * S), 'data.thecornerofmainandmain.com', font=F(600, 18), fill=pru, anchor='rm')
+    im.resize((1200, 627), Image.LANCZOS).save(path)
+
 def rows(d, cols):
     d = d[cols]; d = d[d.notna().any(axis=1)]
     return [{'date': ix.strftime('%Y-%m-%d'), **{k: (None if pd.isna(r[k]) else round(float(r[k]), 2)) for k in cols}} for ix, r in d.iterrows()]
@@ -156,6 +215,10 @@ def main():
         'metro': metro(df, sq),
     }
     json.dump(data, open(os.path.join(outdir, 'public_data.json'), 'w'))
+    try:
+        share_image(data, os.path.join(outdir, 'share.png'), os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts'))
+    except Exception as e:
+        print('share image skipped:', e, file=sys.stderr)
     if tmpl:
         html = open(tmpl).read().replace('__DATA__', json.dumps(data).replace('</', '<\\/'))
         open(os.path.join(outdir, 'public.html'), 'w').write(html)
