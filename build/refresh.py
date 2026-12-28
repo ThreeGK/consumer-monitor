@@ -21,6 +21,7 @@ METRO = {'New York': ('A101', 'NEWY636UR'), 'Chicago': ('A207', 'CHIC917UR'), 'S
          'Miami': ('A320', 'MIAM112UR'), 'Atlanta': ('A319', 'ATLA013UR'), 'Dallas': ('A316', 'DALL148UR')}
 METRO_ITEMS = ('SAF11', 'SEHA', 'SETB01')
 METRO_SERIES = [f'CUUR{a}{i}' for a, _ in METRO.values() for i in METRO_ITEMS] + [u for _, u in METRO.values()] + [f'CUUR0000{i}' for i in METRO_ITEMS]
+UMICH_MODE_ADJ = 6.6  # Michigan's own estimate of the 2024 phone-to-web level effect
 B = ('2011-01-01', '2019-12-01')
 L = np.log
 
@@ -41,6 +42,15 @@ def load(indir):
     missing = [s for s in SERIES if s not in frames]
     if missing: sys.exit('Missing series: ' + ', '.join(missing))
     df = pd.DataFrame(frames).sort_index().asfreq('MS')
+    # FRED posts Michigan sentiment a month or more late. If the fetch folder holds Michigan's own monthly file
+    # (https://www.sca.isr.umich.edu/files/tbmics.csv, columns Month,YYYY,ICS_ALL), its values take priority.
+    mf = os.path.join(indir, 'umich_ics.csv')
+    if os.path.exists(mf):
+        u = pd.read_csv(mf)
+        u.index = pd.to_datetime(u.Month + ' ' + u.YYYY.astype(str), format='%B %Y')
+        u = u.ICS_ALL.astype(float)
+        df = df.reindex(df.index.union(u.index)).asfreq('MS')
+        df['UMCSENT'] = u.reindex(df.index).combine_first(df['UMCSENT'])
     return df
 
 def build(df):
@@ -80,7 +90,13 @@ def build(df):
     c['composite_z'] = c[list(P)].mean(axis=1).where(c.costs.notna() & c.income_jobs.notna())
     c['squeeze_index'] = 100 + 10 * c.composite_z
     c['squeeze_3m'] = c.squeeze_index.rolling(3, min_periods=3).mean()
-    c['sentiment_implied_index'] = 100 + 10 * z(df.UMCSENT, -1, cap=99)
+    # Michigan moved from phone to web interviews between April and July 2024. Web respondents read lower, and Michigan
+    # estimated the level effect at 6.6 points. Add it back, phased in over the transition, so recent readings sit on the
+    # same footing as the phone-era 2011-2019 baseline.
+    mode = pd.Series(0.0, index=df.index)
+    for m, w in (('2024-04-01', .25), ('2024-05-01', .5), ('2024-06-01', .75)): mode[m] = w
+    mode[mode.index >= '2024-07-01'] = 1.0
+    c['sentiment_implied_index'] = 100 + 10 * z(df.UMCSENT + UMICH_MODE_ADJ * mode, -1, cap=99)
     return td['2011':end], c['2011':end], end
 
 def metro(df, sq):

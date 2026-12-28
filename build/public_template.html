@@ -180,6 +180,8 @@ footer a{color:var(--pru)}
     <div>
       <h3>Scoring</h3>
       <p>Every input is scored against its 2011–2019 average and spread and capped at ±3. Index = 100 + 10 × the weighted score, so 100 is the 2011–2019 normal and every 10 points is one standard deviation. Headlines are 3-month averages. Positions only change when a reading leaves the 95 to 105 range.</p>
+      <h3>Mood Gap</h3>
+      <p>The University of Michigan's consumer sentiment index, inverted and scored the same way, minus the single-month Squeeze. Michigan moved its survey from phone to web interviews in 2024, and web answers run lower. Michigan's own 6.6-point estimate of that effect is added back from mid-2024, so recent readings compare fairly with the phone-era baseline.</p>
       <h3>Limits</h3>
       <ul>
         <li>National dollar totals. Higher-income households do a large share of the spending, so a steady total can sit on top of real strain lower down the income scale.</li>
@@ -259,7 +261,7 @@ $('sqnote').textContent = `How far each input sits from its 2011–2019 normal, 
 const TDL = [['eat_in','Eat in vs. eat out'],['value_goods','Value vs. specialty goods'],['secondhand','Secondhand vs. new apparel'],['used_vs_new','Used vs. new vehicles']];
 $('tdbars').innerHTML = bars(TDL, D.tdparts.z);
 $('tdnote').textContent = `Each pillar's pace of shift to the cheaper option vs. its 2011–2019 pace, in standard deviations, ${mon(D.tdparts.date)}. Right means faster than normal.`;
-$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${mon(D.pulled).replace('\u00a0', '\u00a0' + (+D.pulled.slice(8,10)) + ',\u00a0')}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
+$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED and the University of Michigan. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${mon(D.pulled).replace('\u00a0', '\u00a0' + (+D.pulled.slice(8,10)) + ',\u00a0')}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
 
 const POSC = {Retrenching:'var(--car)', Absorbing:'color-mix(in srgb,var(--car) 45%,var(--bg))', Steady:'var(--line)', 'Choosing Value':'var(--pru)', 'Spending Freely':'color-mix(in srgb,var(--pru) 45%,var(--bg))'};
 const NS = 'http://www.w3.org/2000/svg';
