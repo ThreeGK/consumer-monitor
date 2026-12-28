@@ -173,7 +173,7 @@ footer a{color:var(--pru)}
   <div class="cols">
     <div>
       <h3>The Shopper Squeeze Index</h3>
-      <p>Ten federal series in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, credit card delinquency and required debt payments as a share of income.</p>
+      <p>Ten federal series in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, the share of credit card balances newly 90 or more days late across all lenders (New York Fed), and required debt payments as a share of income.</p>
       <h3>The Trade Down Monitor</h3>
       <p>Four pillars, each the same need met at two price points, adjusted for each side's own prices: food at home vs. restaurants (40%), dollar stores vs. clothing and furniture stores (20%), resale vs. new clothing (20%) and used vs. new vehicles (20%). Each pillar measures the 12-month change in the value share, scored against its own 2011–2019 pace, so the index catches acceleration.</p>
     </div>
@@ -261,7 +261,7 @@ $('sqnote').textContent = `How far each input sits from its 2011–2019 normal, 
 const TDL = [['eat_in','Eat in vs. eat out'],['value_goods','Value vs. specialty goods'],['secondhand','Secondhand vs. new apparel'],['used_vs_new','Used vs. new vehicles']];
 $('tdbars').innerHTML = bars(TDL, D.tdparts.z);
 $('tdnote').textContent = `Each pillar's pace of shift to the cheaper option vs. its 2011–2019 pace, in standard deviations, ${mon(D.tdparts.date)}. Right means faster than normal.`;
-$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve and University of Michigan, via FRED and the University of Michigan. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${mon(D.pulled).replace('\u00a0', '\u00a0' + (+D.pulled.slice(8,10)) + ',\u00a0')}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
+$('foot').innerHTML = `Data: BLS, BEA, Census Bureau, Federal Reserve, Federal Reserve Bank of New York and University of Michigan. Squeeze data through ${mon(D.sq.date)}, Trade Down through ${mon(D.td.date)}. Refreshed ${mon(D.pulled).replace('\u00a0', '\u00a0' + (+D.pulled.slice(8,10)) + ',\u00a0')}. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a>`;
 
 const POSC = {Retrenching:'var(--car)', Absorbing:'color-mix(in srgb,var(--car) 45%,var(--bg))', Steady:'var(--line)', 'Choosing Value':'var(--pru)', 'Spending Freely':'color-mix(in srgb,var(--pru) 45%,var(--bg))'};
 const NS = 'http://www.w3.org/2000/svg';

@@ -53,6 +53,24 @@ def load(indir):
         df['UMCSENT'] = u.reindex(df.index).combine_first(df['UMCSENT'])
     return df
 
+CARD_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'nyfed_card_flow.csv')
+CARD_SOURCE = {'name': None}
+
+def card_input(df, end):
+    """Card balances newly 90+ days delinquent, all lenders (New York Fed Consumer Credit Panel/Equifax), quarterly.
+    Falls back to the commercial-bank delinquency rate (DRCCLACBS) if the saved history is missing or more than
+    eight months stale, and records which source was used."""
+    try:
+        c = pd.read_csv(CARD_CSV, parse_dates=['date']).set_index('date').cc_flow_90
+        if (end - c.index[-1]).days <= 245:
+            CARD_SOURCE['name'] = f"nyfed (through quarter starting {c.index[-1].date()})"
+            return c.reindex(df.index).ffill(limit=8)
+        print(f'WARNING: NY Fed card data stale (last quarter {c.index[-1].date()}); using bank delinquency', file=sys.stderr)
+    except Exception as e:
+        print(f'WARNING: NY Fed card data unavailable ({e}); using bank delinquency', file=sys.stderr)
+    CARD_SOURCE['name'] = 'bank (DRCCLACBS fallback)'
+    return df.DRCCLACBS.ffill(limit=8)
+
 def build(df):
     end = df['CPIAUCSL'].last_valid_index()
     df = df.loc[:end].copy()
@@ -83,7 +101,7 @@ def build(df):
         'gasoline': z(df.APU000074714.pct_change(12)), 'home_energy': z(df.CUSR0000SAH2.pct_change(12)),
         'real_wages': z(df.AHETPI.pct_change(12) - cpi.pct_change(12), -1), 'unemployment': z(df.UNRATE.diff(12)),
         'jobless_claims': z(df.ICSA.pct_change(12)), 'saving_rate': z(df.PSAVERT, -1),
-        'card_delinq': z(df.DRCCLACBS.ffill(limit=8)), 'debt_service': z(df.CDSP.ffill(limit=8))})
+        'card_delinq': z(card_input(df, end)), 'debt_service': z(df.CDSP.ffill(limit=8))})
     P = {'costs': ['food_home', 'rent', 'gasoline', 'home_energy'], 'income_jobs': ['real_wages', 'unemployment', 'jobless_claims'],
          'cushion_credit': ['saving_rate', 'card_delinq', 'debt_service']}
     for p, cols in P.items(): c[p] = c[cols].mean(axis=1)
@@ -238,7 +256,7 @@ def main():
     if tmpl:
         html = open(tmpl).read().replace('__DATA__', json.dumps(data).replace('</', '<\\/'))
         open(os.path.join(outdir, 'public.html'), 'w').write(html)
-    print(json.dumps({'squeeze_3m': data['sq'], 'trade_down_3m': data['td'], 'position': data['position'], 'mood': data['mood'], 'metro': data['metro']}))
+    print(json.dumps({'squeeze_3m': data['sq'], 'trade_down_3m': data['td'], 'position': data['position'], 'mood': data['mood'], 'card_source': CARD_SOURCE['name'], 'metro': data['metro']}))
 
 if __name__ == '__main__':
     main()
