@@ -95,10 +95,10 @@ b{font-weight:600}
     <table class="gt" id="bands">
       <thead><tr><th>Range</th><th>Shopper Squeeze</th><th>Trade Down</th></tr></thead>
       <tbody>
-        <tr data-lo="-1e9" data-hi="95"><td>Below 95</td><td>Easing</td><td>Premium Gaining: pricier options gaining faster than usual</td></tr>
+        <tr data-lo="-1e9" data-hi="95"><td>Below 95</td><td>Easing</td><td>Premium gaining: pricier options gaining faster than usual</td></tr>
         <tr data-lo="95" data-hi="105"><td>95 to 105</td><td>Normal</td><td>Normal</td></tr>
-        <tr data-lo="105" data-hi="115"><td>105 to 115</td><td>Elevated</td><td>Trading Down</td></tr>
-        <tr data-lo="115" data-hi="1e9"><td>115 and above</td><td>High</td><td>Sharp Trade Down</td></tr>
+        <tr data-lo="105" data-hi="115"><td>105 to 115</td><td>Elevated</td><td>Trading down</td></tr>
+        <tr data-lo="115" data-hi="1e9"><td>115 and above</td><td>High</td><td>Sharp trade down</td></tr>
       </tbody>
     </table>
   </div>
@@ -109,7 +109,7 @@ b{font-weight:600}
       <thead><tr><th>Position</th><th>When</th><th>What it means for retail real estate</th></tr></thead>
       <tbody>
         <tr data-p="Retrenching"><td>Retrenching</td><td>Squeeze 105+, Trade Down 105+</td><td>Shoppers have already moved to cheaper options, so the effect is in sales now. Value-anchored centers and grocery gain. Full-service restaurants and specialty tenants carry the credit risk.</td></tr>
-        <tr data-p="Absorbing"><td>Absorbing</td><td>Squeeze 105+, Trade Down under 105</td><td>The early warning. Shoppers haven't moved yet because savings and credit are covering the gap, so the risk is building but isn't in sales. In 2023 this turned into Retrenching within months. In 2011 and 2026, pressure eased first.</td></tr>
+        <tr data-p="Absorbing"><td>Absorbing</td><td>Squeeze 105+, Trade Down under 105</td><td>The early warning. Shoppers haven't moved yet because savings and credit are covering the gap, so the risk is building but isn't in sales. It can go either way. In 2011, pressure eased first. In early 2023 and again in early 2026, it turned into Retrenching within months.</td></tr>
         <tr data-p="Choosing Value"><td>Choosing Value</td><td>Squeeze under 105, Trade Down 105+</td><td>Value-seeking without unusual budget stress. Habit or preference, and good for value formats.</td></tr>
         <tr data-p="Spending Freely"><td>Spending Freely</td><td>Squeeze under 105, Trade Down under 95</td><td>No unusual pressure, and pricier options gaining share. Discretionary and experiential tenants have the tailwind.</td></tr>
         <tr data-p="Steady"><td>Steady</td><td>Squeeze under 105, Trade Down 95 to 105</td><td>Both readings inside the normal range. No call either way.</td></tr>
@@ -155,7 +155,7 @@ b{font-weight:600}
 </div></section>
 <section class="plate"><div class="w">
   <h2>Both indexes since 2011</h2>
-  <p class="mut">3-month averages. The darker block covers March 2020 to December 2022, when closures, stimulus and the chip shortage bent every spending pattern.</p>
+  <p class="mut">3-month averages. The darker block covers March 2020 to December 2022, when lockdowns and stimulus bent every spending pattern and the chip shortage did the same to car sales.</p>
   <div class="chart" id="chist"></div>
 </div></section>
 
@@ -173,7 +173,7 @@ footer a{color:var(--pru)}
   <div class="cols">
     <div>
       <h3>The Shopper Squeeze Index</h3>
-      <p>Ten federal series in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, the share of credit card balances newly 90 or more days late across all lenders (New York Fed), and required debt payments as a share of income.</p>
+      <p>Ten public series in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, the share of credit card balances newly 90 or more days late across all lenders (New York Fed), and required debt payments as a share of income.</p>
       <h3>The Trade Down Monitor</h3>
       <p>Four pillars, each the same need met at two price points, adjusted for each side's own prices: food at home vs. restaurants (40%), dollar stores vs. clothing and furniture stores (20%), resale vs. new clothing (20%) and used vs. new vehicles (20%). Each pillar measures the 12-month change in the value share, scored against its own 2011–2019 pace, so the index catches acceleration.</p>
     </div>
@@ -206,7 +206,7 @@ const short = d => MON[+d.slice(5,7) - 1].slice(0,3) + '\u00a0' + d.slice(2,4);
 const f1 = v => v == null ? 'n/a' : v.toFixed(1);
 const sg = v => v == null ? 'n/a' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
 const hot = v => v >= 105;
-const READ = {Retrenching:'Pressure and a shift to cheaper formats are showing at the same time.', Absorbing:'The pressure hasn\'t changed where people spend yet, which puts savings and credit on watch.', 'Choosing Value':'Value-seeking is running ahead of any budget stress.', 'Spending Freely':'Neither pressure nor a shift to value is showing.', Steady:'Neither reading is far enough from normal to call a direction.'};
+const READ = {Retrenching:'Pressure and a shift to cheaper formats are showing at the same time.', Absorbing:'Pressure hasn\'t changed where people spend yet. Savings and credit are covering the gap, so those are the readings to watch.', 'Choosing Value':'Value-seeking is running ahead of any budget stress.', 'Spending Freely':'Neither pressure nor a shift to value is showing.', Steady:'Neither reading is far enough from normal to call a direction.'};
 const moodW = g => g >= 20 ? 'people feel far worse than their budgets show' : g >= 10 ? 'people feel noticeably worse than their budgets show' : g > -10 ? 'how people feel roughly matches their budgets' : 'people feel better than their budgets show';
 
 $('h1').textContent = `Shoppers are ${D.position.toLowerCase()}: budget pressure at ${f1(D.sq.v)}, trade-down at ${f1(D.td.v)}`;

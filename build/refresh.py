@@ -208,7 +208,7 @@ def rows(d, cols):
     return [{'date': ix.strftime('%Y-%m-%d'), **{k: (None if pd.isna(r[k]) else round(float(r[k]), 2)) for k in cols}} for ix, r in d.iterrows()]
 
 def band_sq(v): return 'Easing' if v < 95 else 'Normal' if v < 105 else 'Elevated' if v < 115 else 'High'
-def band_td(v): return 'Premium Gaining' if v < 95 else 'Normal' if v < 105 else 'Trading Down' if v < 115 else 'Sharp Trade Down'
+def band_td(v): return 'Premium gaining' if v < 95 else 'Normal' if v < 105 else 'Trading down' if v < 115 else 'Sharp trade down'
 def pos(q, t): return ('Retrenching' if t >= 105 else 'Absorbing') if q >= 105 else ('Choosing Value' if t >= 105 else 'Spending Freely' if t < 95 else 'Steady')
 
 def main():
