@@ -1,9 +1,9 @@
 # The Shopper Squeeze Index & The Trade Down Monitor: monthly refresh.
-# Usage: python3 -I refresh.py <dir-with-fetched-FRED-json> <out-dir> [public_template.html]
-# Input: one or more files saved from Firecrawl alexandria_library_read calls of provider "fred",
-#        capability "series/observations" (plain JSON, or a JSON list whose first item has a "text" field).
+# Usage: python3 -I refresh.py <folder of saved FRED downloads> <out-dir> [public_template.html]
+# Input: saved JSON responses holding FRED series observations (each with "observations" and the series'
+#        FRED URL or id). Optional extras in the same folder: umich_ics.csv (Michigan's monthly sentiment file).
 # Metro series (METRO_SERIES) are optional: without them the page skips the metro panel.
-# Output: trade_down.json and squeeze.json for the dashboard ({rows, meta}), public_data.json,
+# Output: public_data.json, trade_down.json and squeeze.json (full monthly history), share.png,
 #         and public.html (if a template with __DATA__ is given).
 import json, sys, os, glob, warnings
 import pandas as pd, numpy as np
@@ -25,17 +25,25 @@ UMICH_MODE_ADJ = 6.6  # Michigan's own estimate of the 2024 phone-to-web level e
 B = ('2011-01-01', '2019-12-01')
 L = np.log
 
+def observation_blocks(d):
+    # Every dict in a saved response that carries a FRED observations list, wherever it sits.
+    if isinstance(d, dict):
+        if isinstance(d.get('observations'), list) and (d.get('series_id') or d.get('source_url')):
+            yield d
+        else:
+            for v in d.values(): yield from observation_blocks(v)
+    elif isinstance(d, list):
+        for v in d: yield from observation_blocks(v)
+
 def load(indir):
     frames = {}
     for f in sorted(glob.glob(os.path.join(indir, '*'))):
         try: d = json.load(open(f))
         except Exception: continue
         if isinstance(d, list) and d and isinstance(d[0], dict) and 'text' in d[0]: d = json.loads(d[0]['text'])
-        res = d.get('data', {}).get('alexandria', []) if isinstance(d, dict) else []
-        for r in res:
-            if 'error' in r or 'data' not in r or 'observations' not in r['data']: continue
-            sid = r['data']['source_url'].rstrip('/').split('/')[-1]
-            s = pd.Series({o['date']: (float(o['value']) if o['value'] not in ('.', '') else np.nan) for o in r['data']['observations']})
+        for r in observation_blocks(d):
+            sid = r.get('series_id') or r['source_url'].rstrip('/').split('/')[-1]
+            s = pd.Series({o['date']: (float(o['value']) if o['value'] not in ('.', '') else np.nan) for o in r['observations']})
             s.index = pd.to_datetime(s.index)
             s = s.resample('MS').mean() if sid == 'ICSA' and len(s) > 400 else s
             frames[sid] = s
@@ -83,7 +91,7 @@ def build(df):
     def z(s, sign=1, cap=3):
         b = s[B[0]:B[1]]; return (sign * (s - b.mean()) / b.std()).clip(-cap, cap)
     rb = lambda x: x / x['2019'].mean()
-    # Trade-Down
+    # Trade Down
     eat = L(df.DFXARC1M027SBEA / df.DFXARG3M086SBEA) - L(df.RSFSDP / df.CUSR0000SEFV)
     vd = np.exp(.6 * L(rb(df.CUSR0000SAF11)) + .4 * L(rb(df.CUSR0000SACL1E)))
     val = L(df.SM452319USS / vd) - L(df.RSCCAS / df.CPIAPPSL + df.RSFHFS / df.CUSR0000SAH3)
@@ -217,14 +225,12 @@ def main():
     os.makedirs(outdir, exist_ok=True)
     df = load(indir)
     td, sq, end = build(df)
-    code = open(os.path.abspath(__file__)).read()
     pulled = pd.Timestamp.now(tz='UTC').strftime('%Y-%m-%d')
-    meta = lambda ids: [{'label': 'refresh.py', 'value': code, 'type': 'code', 'lang': 'python'}, {'label': 'Input', 'value': f'FRED (St. Louis Fed), pulled {pulled}: ' + ', '.join(ids)}]
     tcols = ['eat_in', 'value_goods', 'secondhand', 'used_vs_new', 'composite_z', 'trade_down_index', 'trade_down_3m']
     scols = ['food_home', 'rent', 'gasoline', 'home_energy', 'real_wages', 'unemployment', 'jobless_claims', 'saving_rate', 'card_delinq',
              'debt_service', 'costs', 'income_jobs', 'cushion_credit', 'composite_z', 'squeeze_index', 'squeeze_3m', 'sentiment_implied_index']
-    json.dump({'rows': rows(td, tcols), 'meta': meta(SERIES[:17])}, open(os.path.join(outdir, 'trade_down.json'), 'w'))
-    json.dump({'rows': rows(sq, scols), 'meta': meta(SERIES[17:] + ['CUSR0000SAF11'])}, open(os.path.join(outdir, 'squeeze.json'), 'w'))
+    json.dump({'pulled': pulled, 'rows': rows(td, tcols)}, open(os.path.join(outdir, 'trade_down.json'), 'w'))
+    json.dump({'pulled': pulled, 'rows': rows(sq, scols)}, open(os.path.join(outdir, 'squeeze.json'), 'w'))
     # public page data
     tl = td.trade_down_3m.dropna(); sl = sq.squeeze_3m.dropna()
     tdate, sdate = tl.index[-1], sl.index[-1]
@@ -235,7 +241,7 @@ def main():
     tdm = td.dropna(subset=['trade_down_index']).iloc[-1]; tdm_date = td.dropna(subset=['trade_down_index']).index[-1]
     sqm = sq.dropna(subset=['squeeze_index']).iloc[-1]; sqm_date = sq.dropna(subset=['squeeze_index']).index[-1]
     hist = pd.concat([sq.squeeze_3m.rename('sq'), td.trade_down_3m.rename('td')], axis=1).dropna(how='all')
-    r1 = lambda v: None if pd.isna(v) else round(round(float(v), 2) + 1e-9, 1)  # match the dashboard, which reads 2-decimal values
+    r1 = lambda v: None if pd.isna(v) else round(round(float(v), 2) + 1e-9, 1)  # round via 2 decimals so the page and the JSON history agree
     data = {
         'pulled': pulled,
         'sq': {'date': sdate.strftime('%Y-%m-%d'), 'v': r1(sl.iloc[-1]), 'month': r1(sq.squeeze_index[sdate]), 'chg12': ago(sl, sdate), 'band': band_sq(r1(sl.iloc[-1]))},

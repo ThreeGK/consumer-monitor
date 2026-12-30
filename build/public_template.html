@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Shopper Squeeze Index &amp; The Trade Down Monitor</title>
-<meta name="claude:search" content="A monthly public monitor of two consumer indexes built from federal data: the Shopper Squeeze Index, which measures pressure on household budgets, and the Trade Down Monitor, which measures shifts to cheaper options. It shows the latest readings, a 24-month chart, what is driving each reading, and the history since 2011, set in a clean scientific-plate style.">
+<meta name="description" content="Two monthly readings of the U.S. consumer from public data: the Shopper Squeeze Index (household budget pressure) and the Trade Down Monitor (the shift to cheaper options for the same need).">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
@@ -118,7 +118,7 @@ b{font-weight:600}
       <thead><tr><th>Position</th><th>When</th><th>What it means for retail real estate</th></tr></thead>
       <tbody>
         <tr data-p="Retrenching"><td>Retrenching</td><td>Squeeze 105+, Trade Down 105+</td><td>Shoppers have already moved to cheaper options, so the effect is in sales now. Value-anchored centers and grocery gain. Full-service restaurants and specialty tenants carry the credit risk.</td></tr>
-        <tr data-p="Absorbing"><td>Absorbing</td><td>Squeeze 105+, Trade Down under 105</td><td>The early warning. Shoppers haven't moved yet because savings and credit are covering the gap, so the risk is building but isn't in sales. It can go either way. In 2011, pressure eased first. In early 2023 and again in early 2026, it turned into Retrenching within months.</td></tr>
+        <tr data-p="Absorbing"><td>Absorbing</td><td>Squeeze 105+, Trade Down under 105</td><td>The early warning. Shoppers haven't moved yet because savings and credit are covering the gap, so the risk is building but isn't in sales. It can go either way. In 2011 and late 2017, pressure eased first. In 2023 and 2024 it turned into Retrenching within months, more than once, and the run that began in December 2024 lasted 15 months before it did.</td></tr>
         <tr data-p="Choosing Value"><td>Choosing Value</td><td>Squeeze under 105, Trade Down 105+</td><td>Value-seeking without unusual budget stress. Habit or preference, and good for value formats.</td></tr>
         <tr data-p="Spending Freely"><td>Spending Freely</td><td>Squeeze under 105, Trade Down under 95</td><td>No unusual pressure, and pricier options gaining share. Discretionary and experiential tenants have the tailwind.</td></tr>
         <tr data-p="Steady"><td>Steady</td><td>Squeeze under 105, Trade Down 95 to 105</td><td>Both readings inside the normal range. No call either way.</td></tr>
@@ -183,15 +183,15 @@ footer a{color:var(--pru)}
   <div class="cols">
     <div>
       <h3>The Shopper Squeeze Index</h3>
-      <p>Ten public series in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, the share of credit card balances newly 90 or more days late across all lenders (New York Fed), and required debt payments as a share of income.</p>
+      <p>Ten inputs in three equal pillars. Essential costs: food at home, rent, gasoline and home energy, each as a 12-month change. Income and jobs: real wages, the unemployment rate and jobless claims. Cushion and credit: the saving rate, the share of credit card balances newly 90 or more days late across all lenders (New York Fed), and required debt payments as a share of income.</p>
       <h3>The Trade Down Monitor</h3>
       <p>Four pillars, each the same need met at two price points, adjusted for each side's own prices: food at home vs. restaurants (40%), dollar stores vs. clothing and furniture stores (20%), resale vs. new clothing (20%) and used vs. new vehicles (20%). Each pillar measures the 12-month change in the value share, scored against its own 2011–2019 pace, so the index catches acceleration.</p>
     </div>
     <div>
       <h3>Scoring</h3>
-      <p>Every input is scored against its 2011–2019 average and spread and capped at ±3. Index = 100 + 10 × the weighted score, so 100 is the 2011–2019 normal and every 10 points is one standard deviation. Headlines are 3-month averages. Positions only change when a reading leaves the 95 to 105 range.</p>
+      <p>Every input is scored against its 2011–2019 average and spread and capped at ±3. Index = 100 + 10 × the weighted score, so 100 is the 2011–2019 normal and every 10 points is one standard deviation. Headlines are 3-month averages. The position changes when either index crosses 105, or when Trade Down falls below 95.</p>
       <h3>Mood Gap</h3>
-      <p>The University of Michigan's consumer sentiment index, inverted and scored the same way, minus the single-month Squeeze. Michigan moved its survey from phone to web interviews in 2024, and web answers run lower. Michigan's own 6.6-point estimate of that effect is added back from mid-2024, so recent readings compare fairly with the phone-era baseline.</p>
+      <p>The University of Michigan's consumer sentiment index, inverted and put on the same scale (without the ±3 cap), minus the single-month Squeeze. Michigan moved its survey from phone to web interviews in 2024, and web answers run lower. Michigan's own 6.6-point estimate of that effect is added back, phased in from April to July 2024, so recent readings compare fairly with the phone-era baseline.</p>
       <h3>Limits</h3>
       <ul>
         <li>National dollar totals. Higher-income households do a large share of the spending, so a steady total can sit on top of real strain lower down the income scale.</li>
@@ -217,7 +217,7 @@ const short = d => MON[+d.slice(5,7) - 1].slice(0,3) + '\u00a0' + d.slice(2,4);
 const f1 = v => v == null ? 'n/a' : v.toFixed(1);
 const sg = v => v == null ? 'n/a' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
 const hot = v => v >= 105;
-const READ = {Retrenching:'Pressure and a shift to cheaper formats are showing at the same time.', Absorbing:'Pressure hasn\'t changed where people spend yet. Savings and credit are covering the gap, so those are the readings to watch.', 'Choosing Value':'Value-seeking is running ahead of any budget stress.', 'Spending Freely':'Neither pressure nor a shift to value is showing.', Steady:'Neither reading is far enough from normal to call a direction.'};
+const READ = {Retrenching:'Pressure and a shift to cheaper formats are showing at the same time.', Absorbing:'Pressure hasn\'t changed where people spend yet. Savings and credit are covering the gap, so those are the readings to watch.', 'Choosing Value':'Value-seeking is running ahead of any budget stress.', 'Spending Freely':'Budget pressure is normal, and pricier options are gaining share.', Steady:'Neither reading is far enough from normal to call a direction.'};
 const moodW = g => g >= 20 ? 'people feel far worse than their budgets show' : g >= 10 ? 'people feel noticeably worse than their budgets show' : g > -10 ? 'how people feel roughly matches their budgets' : 'people feel better than their budgets show';
 
 $('h1').textContent = `Shoppers are ${D.position.toLowerCase()}: budget pressure at ${f1(D.sq.v)}, trade-down at ${f1(D.td.v)}`;
@@ -234,8 +234,8 @@ const NM = {eat_in:'food (eating in vs. eating out)', value_goods:'general goods
 const tz = Object.entries(D.tdparts.z).filter(([,v]) => v != null);
 const up = tz.filter(([,v]) => v >= .25).map(([k]) => NM[k]), dn = tz.filter(([,v]) => v <= -.25).map(([k]) => NM[k]);
 const list = a => a.length < 3 ? a.join(' and ') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1];
-s1 += up.length ? ` On the spending side, ${mon(D.tdparts.date)} showed trading down in ${list(up)}.` : ` On the spending side, no category was trading down faster than normal in ${mon(D.tdparts.date)}.`;
-if (dn.length) s1 += ` ${list(dn).replace(/^./, c => c.toUpperCase())} ${dn.length > 1 ? 'were' : 'was'} moving toward the pricier option.`;
+s1 += up.length ? ` On the spending side, ${mon(D.tdparts.date)} showed faster-than-normal trading down in ${list(up)}.` : ` On the spending side, no category was trading down faster than normal in ${mon(D.tdparts.date)}.`;
+if (dn.length) s1 += ` ${list(dn).replace(/^./, c => c.toUpperCase())} ${dn.length > 1 ? 'were' : 'was'} running on the pricier side of normal.`;
 $('sum1').textContent = s1;
 $('sum2').textContent = `Over the past 12 months the Squeeze has moved ${sg(D.sq.chg12)} points and Trade Down ${sg(D.td.chg12)}. Consumer sentiment reads ${f1(Math.abs(D.mood.gap))} points ${D.mood.gap >= 0 ? 'worse' : 'better'} than the hard data: ${moodW(D.mood.gap)}.`;
 

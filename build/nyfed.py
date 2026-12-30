@@ -1,7 +1,7 @@
-"""Update the New York Fed card delinquency history from a scraped Household Debt and Credit Report.
+"""Update the New York Fed card delinquency history from a downloaded Household Debt and Credit Report.
 
-Usage: python3 -I nyfed.py <scraped file> <csv path>
-The scraped file is a Firecrawl scrape of HHD_C_Report_YYYYQn.xlsx (JSON with a "markdown" field, or plain markdown).
+Usage: python3 -I nyfed.py <converted report> <csv path>
+The input is HHD_C_Report_YYYYQn.xlsx converted to markdown tables (plain markdown, or JSON with a "markdown" field).
 It reads the "Page 14 Data" table (New Seriously Delinquent Balances by Loan Type, percent) and keeps the CC and AUTO
 columns: the share of card and auto balances newly 90+ days delinquent, a four-quarter flow. Existing rows are kept;
 new or revised quarters overwrite them. Exits non-zero, leaving the CSV untouched, if the table can't be found.
