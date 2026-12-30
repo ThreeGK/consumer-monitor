@@ -31,17 +31,26 @@ b{font-weight:600}
 
 <style>
 .top{border-bottom:1px solid var(--line);padding:16px 0;font-size:14px;color:var(--mut)}
+.top .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
+.top nav{display:flex;gap:18px}
+.top a{color:var(--pru);text-decoration:none}
+.top a:hover{text-decoration:underline}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:22px 0 0}
+.btn{display:inline-block;background:var(--pru);color:var(--bg);font-weight:600;font-size:15px;padding:10px 18px;border-radius:6px;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.cta .mut{max-width:46ch}
 .hero{padding:34px 0 10px}
 .hero h1{font-size:clamp(32px,5vw,50px);max-width:30ch;text-wrap:balance}
 .lede{font-size:19px;max-width:none;margin:18px 0 0}
 .sum{margin:10px 0 0;color:var(--ink)}
 </style>
-<div class="top"><div class="w">The Shopper Squeeze Index &amp; The Trade Down Monitor · Updated monthly</div></div>
+<div class="top"><div class="w"><span>The Shopper Squeeze Index &amp; The Trade Down Monitor · Updated monthly</span><nav><a href="https://data.thecornerofmainandmain.com/methodology.html">Methodology</a><a href="https://www.thecornerofmainandmain.com/subscribe">Subscribe</a></nav></div></div>
 <section class="hero"><div class="w">
   <h1 id="h1"></h1>
   <p class="lede" id="lede"></p>
   <p class="sum" id="sum1"></p>
   <p class="sum" id="sum2"></p>
+  <p class="cta"><a class="btn" href="https://www.thecornerofmainandmain.com/subscribe">Get it monthly</a><span class="mut">Free. Each new reading lands in your inbox from The Corner of Main and Main.</span></p>
 </div></section>
 
 <style>
@@ -167,6 +176,7 @@ b{font-weight:600}
 .meth ul{padding-left:18px;margin:0}
 footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
 footer a{color:var(--pru)}
+.meth a{color:var(--pru)}
 </style>
 <section class="meth"><div class="w">
   <h2>How it's built</h2>
@@ -189,6 +199,7 @@ footer a{color:var(--pru)}
         <li>The two indexes have correlated at about 0.2 since 2011. Pressure has not been a usable forecast of trade-down.</li>
         <li>Retail and price data get revised, and recent months can move.</li>
       </ul>
+      <p style="margin-top:14px"><a href="https://data.thecornerofmainandmain.com/methodology.html">Full methodology</a>: every input, the scoring, the stress tests and what was tested and left out.</p>
     </div>
   </div>
 </div></section>

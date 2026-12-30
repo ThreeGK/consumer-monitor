@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methodology · The Shopper Squeeze Index &amp; The Trade Down Monitor</title>
+<meta name="description" content="How the Shopper Squeeze Index, the Trade Down Monitor and the Mood Gap are built: every input, the scoring, the stress tests, and what was tested and left out.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<meta property="og:title" content="Methodology: The Shopper Squeeze Index &amp; The Trade Down Monitor">
+<meta property="og:description" content="Every input, the scoring, the stress tests, and what was tested and left out.">
+<meta property="og:image" content="https://data.thecornerofmainandmain.com/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:url" content="https://data.thecornerofmainandmain.com/methodology.html">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mut:light-dark(#5b6170,#9aa1ad);--line:light-dark(#e3e5ea,#262b33);--panel:light-dark(#f6f7f9,#161a21);--pru:light-dark(#0b4f8a,#6fb1ec)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Literata,Georgia,serif;overflow-x:clip}
+.w{max-width:880px;margin:0 auto;padding:0 20px}
+a{color:var(--pru)}
+.top{border-bottom:1px solid var(--line);padding:16px 0;font-size:14px;color:var(--mut)}
+.top .w{max-width:1240px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
+.top nav{display:flex;gap:18px}
+.top a{text-decoration:none}
+.top a:hover{text-decoration:underline}
+h1,h2,h3{font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,4.6vw,44px);margin:34px 0 14px;text-wrap:balance}
+h2{font-size:25px;margin:44px 0 10px;padding-top:22px;border-top:2px solid var(--ink)}
+h3{font-size:18px;margin:26px 0 6px}
+p,li{margin:0 0 12px}
+ul{padding-left:20px;margin:0 0 12px}
+.lede{font-size:19px}
+.mut{color:var(--mut);font-size:14px}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:22px 0 0;font-size:15px}
+.toc a{text-decoration:none;margin-right:16px;white-space:nowrap;display:inline-block}
+.tw{overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--mut);word-break:break-word}
+.eq{background:var(--panel);border-left:3px solid var(--pru);padding:12px 16px;margin:12px 0 16px;font-size:15.5px;overflow-x:auto}
+.eq i{font-style:italic}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:40px 0 0;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.btn{display:inline-block;background:var(--pru);color:var(--bg);font-weight:600;font-size:15px;padding:10px 18px;border-radius:6px;text-decoration:none}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 40px;font-size:14px;color:var(--mut)}
+@media (max-width:600px){th,td{padding:8px 9px}table{font-size:13.5px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="w"><span>The Shopper Squeeze Index &amp; The Trade Down Monitor · Updated monthly</span><nav><a href="https://data.thecornerofmainandmain.com/">Latest readings</a><a href="https://www.thecornerofmainandmain.com/subscribe">Subscribe</a></nav></div></div>
+<main class="w">
+<h1>Methodology</h1>
+<p class="lede">Two monthly readings built from public data. The Shopper Squeeze Index measures pressure on household budgets. The Trade Down Monitor measures whether spending is moving to the cheaper version of the same need. Both sit on one scale: 100 is the 2011–2019 normal, and 10 points is one standard deviation.</p>
+<p class="mut">By Gregg Katz, The Corner of Main and Main. Methodology as of December 2026.</p>
+<div class="toc"><a href="#why">Why two readings</a><a href="#td">Trade Down Monitor</a><a href="#sq">Shopper Squeeze Index</a><a href="#scoring">Scoring</a><a href="#reading">Reading the numbers</a><a href="#mood">Mood Gap</a><a href="#metro">Metro version</a><a href="#validation">Validation</a><a href="#tested">Tested and left out</a><a href="#limits">Known limits</a></div>
+
+<h2 id="why">Why two readings</h2>
+<p>Most consumer gauges ask people how they feel. Retail underwriting usually skips the consumer and reads a ring of median incomes. Neither tells a landlord what a household paid for groceries and gas this month, or whether it has started buying the cheaper version of what it used to buy.</p>
+<p>Pressure and response get separate readings because they don't track each other. Since 2011, with 2020–2022 left out, the two have correlated at about 0.2, and pressure has shown no useful lead on trade-down at 3 to 12 months. The position label describes both readings at once. It makes no causal claim.</p>
+
+<h2 id="td">The Trade Down Monitor</h2>
+<p>Trade-down has a narrow definition here: the same need, met at a lower price point. Each pillar sets a value option against a premium option for one need and deflates each side by its own price index. A shift inside a need counts. A shift between needs, like skipping a trip to cover groceries, does not.</p>
+<div class="tw"><table>
+<tr><th>Pillar (weight)</th><th>Value side</th><th>Premium side</th><th>Price adjustment</th><th>FRED series</th></tr>
+<tr><td>Eat in vs. eat out (40%)</td><td>Spending on food for home, every store type (BEA personal consumption)</td><td>Restaurant and bar sales</td><td>BEA food-at-home price index and CPI food away from home</td><td class="code">DFXARC1M027SBEA, DFXARG3M086SBEA, RSFSDP, CUSR0000SEFV</td></tr>
+<tr><td>Value vs. specialty goods (20%)</td><td>Dollar and variety store sales</td><td>Clothing and furniture store sales</td><td>Value: 60% CPI food at home, 40% CPI core goods (geometric blend). Specialty: CPI apparel, CPI household furnishings</td><td class="code">SM452319USS, RSCCAS, RSFHFS, CUSR0000SAF11, CUSR0000SACL1E, CPIAPPSL, CUSR0000SAH3</td></tr>
+<tr><td>Secondhand vs. new apparel (20%)</td><td>Used merchandise store sales (thrift, resale, consignment)</td><td>Clothing store sales</td><td>Secondhand: CPI core goods. New: CPI apparel</td><td class="code">MRTSSM45330USN, MRTSSM4481USN</td></tr>
+<tr><td>Used vs. new vehicles (20%)</td><td>Used car dealer sales</td><td>New car dealer sales</td><td>CPI used cars and trucks and CPI new vehicles</td><td class="code">MRTSSM44112USN, MRTSSM44111USN, CUSR0000SETA02, CUSR0000SETA01</td></tr>
+</table></div>
+<p>Food carries 40% because it is the cleanest test in the set. One need, two price points. Food at home counts every channel. A shopper who leaves the supermarket for Walmart, Aldi, Costco or Dollar General has traded down, and a grocery-store-only measure scores that move as eating out more. My first version made exactly that mistake.</p>
+<p>Some obvious candidates stay out. Electronics and sporting goods have no clean CPI match, and tariff-driven price jumps in those aisles would read as trading up. Warehouse clubs and supercenters ride gas prices, because Census doesn't split out their fuel sales. Department stores lost their monthly Census series in 2025, and three decades of structural decline would swamp any cyclical signal anyway.</p>
+<p>Gasoline belongs to the Squeeze. A higher pump price happens to a shopper. Where they shop is a choice.</p>
+<p>The four pillars barely move together. Each one carries information the others don't.</p>
+
+<h2 id="sq">The Shopper Squeeze Index</h2>
+<p>Ten inputs in three pillars, each pillar weighted a third.</p>
+<div class="tw"><table>
+<tr><th>Pillar</th><th>Input</th><th>Measured as</th><th>More squeeze when</th><th>Series</th></tr>
+<tr><td>Essential costs</td><td>Food at home</td><td>CPI, 12-month change</td><td>Prices rise faster</td><td class="code">CUSR0000SAF11</td></tr>
+<tr><td></td><td>Rent</td><td>CPI rent of primary residence, 12-month change</td><td>Rents rise faster</td><td class="code">CUSR0000SEHA</td></tr>
+<tr><td></td><td>Gasoline</td><td>Average retail price, 12-month change</td><td>Gas rises faster</td><td class="code">APU000074714</td></tr>
+<tr><td></td><td>Home energy</td><td>CPI household fuels and utilities, 12-month change</td><td>Utilities rise faster</td><td class="code">CUSR0000SAH2</td></tr>
+<tr><td>Income and jobs</td><td>Real wages</td><td>Average hourly earnings of production and nonsupervisory workers, 12-month change, minus CPI inflation</td><td>Real wage growth weakens</td><td class="code">AHETPI, CPIAUCSL</td></tr>
+<tr><td></td><td>Unemployment</td><td>Unemployment rate, 12-month change in points</td><td>Unemployment rises</td><td class="code">UNRATE</td></tr>
+<tr><td></td><td>Jobless claims</td><td>Initial claims, monthly average, 12-month change</td><td>Claims rise</td><td class="code">ICSA</td></tr>
+<tr><td>Cushion and credit</td><td>Saving rate</td><td>Personal saving rate, level</td><td>Savings thin out</td><td class="code">PSAVERT</td></tr>
+<tr><td></td><td>Card delinquency</td><td>Share of card balances newly 90+ days delinquent, all lenders, four-quarter flow (quarterly)</td><td>More balances go past due</td><td class="code">New York Fed Household Debt and Credit Report</td></tr>
+<tr><td></td><td>Debt payments vs. income</td><td>Consumer debt service ratio: required payments as a share of disposable income (quarterly)</td><td>Payments take a bigger share of income</td><td class="code">CDSP</td></tr>
+</table></div>
+<p>I started with the average credit card interest rate and pulled it. The 2011–2019 baseline was a near-zero-rate decade, so the card rate has sat at the +3 cap since 2023. An input pinned at its cap adds a constant and no information. The Fed's debt service ratio measures the burden directly: required payments on cards, auto loans and student loans against disposable income. On average, incomes have kept up with payments. Card delinquency, measured across all lenders, catches the households where they haven't.</p>
+<p>The card input is the New York Fed's credit bureau measure, which covers every lender, including credit unions, store cards and online lenders, and counts balances newly going 90 or more days late. I tested it against the Federal Reserve's delinquency rate at commercial banks, which sits barely above its 2010s average. Both versions went through the same 12 stress tests before launch. With the bank measure, only 6 of 12 variants agreed on the band. With the New York Fed measure, 11 of 12 agreed. The two versions correlate at 0.99, so the history keeps its shape. The bank rate stays wired in as a fallback if the New York Fed history ever goes more than eight months stale.</p>
+<p>Mortgage rates are out. They bite households that are buying or moving. Rent reaches the shoppers under the most pressure every month.</p>
+
+<h2 id="scoring">Scoring</h2>
+<p>Every input becomes a capped z-score against its own 2011–2019 mean and standard deviation. The sign <i>s</i> is +1 or −1, set so a higher score always means more squeeze or more trade-down.</p>
+<div class="eq"><i>z</i> = <i>s</i> × min(3, max(−3, (<i>x</i> − <i>μ</i>) / <i>σ</i>))</div>
+<p>For a Trade Down pillar, <i>x</i> is the 12-month change in the log ratio of real value spending to real premium spending. Each side's nominal sales are divided by its own price index first.</p>
+<div class="eq"><i>x</i><sub>t</sub> = ln[(<i>V</i><sub>t</sub> / <i>P</i><sup>V</sup><sub>t</sub>) / (<i>S</i><sub>t</sub> / <i>P</i><sup>S</sup><sub>t</sub>)] − the same ratio 12 months earlier</div>
+<p>Scoring that change against its 2011–2019 average strips out long-running drift, like dining out's steady gains through the 2010s. What's left is acceleration. A pillar reads high when the shift toward value is running faster than its normal pace.</p>
+<p>Squeeze inputs average within each pillar, then the three pillars average equally. Trade Down pillars weigh 40/20/20/20. Both indexes then go through the same scale.</p>
+<div class="eq"><i>Index</i> = 100 + 10 × Σ (pillar weight × pillar score)</div>
+<p>The headline is the 3-month average. Single months of retail and price data are noisy and get revised, so the single month is published beside the headline as a check, never in place of it.</p>
+
+<h3>Why 2011–2019</h3>
+<p>Nine years of ordinary expansion: after the financial crisis, before the pandemic, with no recession and no stimulus wave inside it. It holds one big gas price collapse (2014–2015), which gives the cost inputs a real low to score against. Its weakness is interest rates. The whole window ran near zero, and that is why the card rate came out of the Squeeze. A 2013–2019 baseline gives the same bands.</p>
+<p>The baseline also sets what a normal job market looks like. Unemployment fell about 0.66 points a year through 2011–2019, and claims fell about 8% a year. Scored against that pace, a job market that has stopped improving reads as mild pressure.</p>
+<p>I tested scoring both labor inputs around zero instead, so only a rising rate counts as pressure. The shape barely moved (correlation 0.998), but the whole index dropped about 3.6 points, and from 2023 to 2025 it would have sat above 105 in only 11% of months. A gauge that barely registers the 2023 inflation squeeze is miscalibrated, so the 2010s pace stays.</p>
+
+<h3>Data handling and revisions</h3>
+<ul>
+<li>Quarterly inputs (card delinquency, debt service ratio) carry forward until the next release, up to eight months.</li>
+<li>Squeeze inputs that publish a month behind CPI (saving rate, unemployment, claims, wages, gas price) carry forward one month.</li>
+<li>A single missing month is interpolated. October 2025, when the federal shutdown halted CPI collection, is the only case so far.</li>
+<li>A Trade Down month publishes only with all four pillars in hand. A Squeeze month needs essential costs and income and jobs in hand.</li>
+<li>Every refresh rebuilds the full history from the latest data. When Census, BEA or BLS revise, past readings can move, so a number quoted last month can differ slightly from today's page.</li>
+</ul>
+
+<h3>Cadence</h3>
+<p>Monthly, on the 28th. The Squeeze is current through the latest CPI month. Trade Down runs about six weeks behind, because Census publishes dollar store and car dealer detail after headline retail sales.</p>
+
+<h2 id="reading">Reading the numbers</h2>
+<div class="tw"><table>
+<tr><th>Range</th><th>Shopper Squeeze</th><th>Trade Down</th></tr>
+<tr><td>Below 95</td><td>Easing</td><td>Premium gaining: pricier options gaining faster than usual</td></tr>
+<tr><td>95 to 105</td><td>Normal</td><td>Normal</td></tr>
+<tr><td>105 to 115</td><td>Elevated</td><td>Trading down</td></tr>
+<tr><td>115 and above</td><td>High</td><td>Sharp trade down</td></tr>
+</table></div>
+<p>The normal band runs half a standard deviation either side of 100. Inside it, I don't call a direction.</p>
+<h3>Positions</h3>
+<div class="tw"><table>
+<tr><th>Position</th><th>Condition</th><th>What it means for retail real estate</th></tr>
+<tr><td>Retrenching</td><td>Squeeze 105+ and Trade Down 105+</td><td>Shoppers have already moved to cheaper options, so the effect is in sales now. Value-anchored centers and grocery gain. Full-service restaurants and specialty tenants carry the credit risk.</td></tr>
+<tr><td>Absorbing</td><td>Squeeze 105+, Trade Down below 105</td><td>The early warning. Shoppers haven't moved yet because savings and credit are covering the gap, so the risk is building but isn't in sales. Watch the saving rate and card delinquencies. It can go either way. In 2011, pressure eased first. In early 2023 and again in early 2026, it turned into Retrenching within months.</td></tr>
+<tr><td>Choosing Value</td><td>Squeeze below 105, Trade Down 105+</td><td>Value-seeking without unusual budget stress. That points to habit or preference, and it favors value formats.</td></tr>
+<tr><td>Spending Freely</td><td>Squeeze below 105, Trade Down below 95</td><td>No unusual pressure, and pricier options gaining share. Discretionary and experiential tenants have the tailwind.</td></tr>
+<tr><td>Steady</td><td>Squeeze below 105, Trade Down 95 to 105</td><td>Both readings inside the normal range. No call either way.</td></tr>
+</table></div>
+
+<h2 id="mood">The Mood Gap</h2>
+<p>Sentiment surveys record how people feel, and headlines and politics color that. The Squeeze records what is happening to budgets. To compare them, I invert the University of Michigan consumer sentiment index and score it on the same 100-based scale. The Mood Gap is that sentiment-implied squeeze minus the single-month Squeeze. It sits beside the Squeeze and never enters it.</p>
+<p>At 20 or more, people feel far worse than their budgets show. From 10 to 20, noticeably worse. Within 10 points either way, the two roughly agree. Below −10, people feel better than their budgets justify.</p>
+<p>Two adjustments sit under the number. Michigan moved the survey from phone to web interviews between April and July 2024, and web respondents answer more negatively. Michigan estimated the level effect at 6.6 points, and an outside analysis put it at 8.9. I add Michigan's 6.6 back, phased in over the transition, so recent readings compare fairly with the phone-era 2011–2019 baseline. Left uncorrected, the switch inflates the gap by about 6 points. FRED also posts Michigan's data a month or more late, so the build reads Michigan's own monthly file first. The partisan swing in sentiment stays uncorrected: Michigan finds it the same in phone and web interviews, and it runs both ways over time.</p>
+
+<h2 id="metro">The metro version</h2>
+<p>The page carries a six-metro Squeeze: New York, Chicago, San Francisco, Miami, Atlanta and Dallas. Each one scores local food-at-home, rent and gasoline prices (CPI by metro) and the local unemployment rate (BLS metro area data) against that metro's own 2011–2019 history. Savings and credit have no metro series, so that pillar stays national.</p>
+<p>It uses fewer inputs than the national index, so the page shows each metro's gap to the U.S. built the same way, not its band.</p>
+<p>It has holes. BLS stopped publishing metro household energy indexes after December 2024. Los Angeles isn't on FRED after the 2018 CPI area redesign. Metro price samples are small, so expect more month-to-month noise. Atlanta's job market scores as pressure on unemployment that barely moved, because Atlanta's 2010s recovery was steeper than the nation's.</p>
+
+<h2 id="validation">Validation</h2>
+<p>Before launch I rebuilt each index about a dozen ways: a 2013–2019 baseline, equal weights, each pillar dropped in turn, tighter and looser caps, other price adjustments, and the inputs this version replaced. Every comparison leaves out 2020 through 2022. These results are from December 2026 testing on data through November 2026.</p>
+<p>The Squeeze holds up. Across 12 variants, each correlates with the main index at 0.91 to 1.00 and lands in the same band 79% to 99% of the time. The launch reading stayed at 105 or above in 11 of the 12. Only dropping the saving rate took it under the line.</p>
+<p>Trade Down is steadier still. Price adjustments, caps and weights barely move it (correlation 0.97 to 1.00), and the launch reading stayed Normal in 9 of 11 variants. The two exceptions are informative. Drop the food pillar and the goods pillars alone read about 106. Score against the last five years instead of 2011–2019 and it reads 107.5. Clothing resale and used cars are trading down. Food isn't. Restaurants are still outgrowing food at home.</p>
+<p>The history passes a smell test. Outside 2020–2022, pressure bottomed in 2015 when gas prices collapsed and ran highest from 2023 to 2025. Trade Down peaked in 2024, the year of the fast-food value-menu wars and of Walmart pulling in higher-income shoppers.</p>
+
+<h2 id="tested">Tested and left out</h2>
+<p>Every input below was built, scored the same way and run against the current version in December 2026. None earned a place.</p>
+<div class="tw"><table>
+<tr><th>Candidate</th><th>Index</th><th>What happened</th><th>Decision</th></tr>
+<tr><td>Electronics and sporting goods stores, each deflated by its own CPI</td><td>Trade Down</td><td>Electronics store sales rose 7.7% on the year while the IT and video CPI rose 0.9%. That CPI is quality-adjusted, so real spending looks inflated. Adding both pulled the 2024 peak from 106.5 to 104.2. Dollar stores aren't where an electronics shopper trades down to anyway.</td><td>Out</td></tr>
+<tr><td>Quick-service vs. full-service restaurant jobs (BLS)</td><td>Trade Down</td><td>Census reports restaurant sales as one monthly total, so the only monthly split is BLS employment by restaurant type. It has sat at the −3 cap since late 2025, kiosks and wage laws move those payrolls too, and it cut the 2024 peak, the clearest trade-down episode in the data, from 106.5 to 102.2.</td><td>Out</td></tr>
+<tr><td>Auto insurance (CPI motor vehicle insurance)</td><td>Squeeze</td><td>A real essential cost, but at the ±3 cap in 32 of 47 months since 2023: +3 through the 2023–2024 spike, −3 once premiums started falling. Transit riders don't pay it.</td><td>Out, watch</td></tr>
+<tr><td>Auto loans newly 90+ days late (New York Fed)</td><td>Squeeze</td><td>A real strain signal, but pinned at the +3 cap since 2025, the same flaw that removed the card interest rate.</td><td>Out</td></tr>
+<tr><td>Real disposable income per capita instead of real wages</td><td>Squeeze</td><td>Correlation 0.956 with the current version. It counts transfers and top-end income, which blurs the paycheck signal.</td><td>Out</td></tr>
+<tr><td>Real revolving credit growth</td><td>Squeeze</td><td>Correlation 0.963. Adds a 2023 bump and overlaps card delinquency and the debt service ratio.</td><td>Out</td></tr>
+<tr><td>Child care CPI</td><td>Squeeze</td><td>Running near its 2010s pace, and it reaches only families with young children.</td><td>Out</td></tr>
+<tr><td>Average credit card interest rate</td><td>Squeeze</td><td>Pinned at +3 since 2023.</td><td>Replaced by the debt service ratio</td></tr>
+<tr><td>Scoring unemployment and claims around zero</td><td>Squeeze</td><td>Same shape (0.998), 3.6 points lower everywhere. 2023–2025 reaches Elevated in only 11% of months.</td><td>Rejected</td></tr>
+</table></div>
+<p>Some signals I'd add if they existed as public monthly series: private-label share, buy-now-pay-later use, spending split by income, and warehouse club sales without fuel.</p>
+
+<h2 id="limits">Known limits</h2>
+<ul>
+<li>Census counts sales by store type. Trading down inside one store, to private label or a smaller pack, doesn't show.</li>
+<li>Dollar stores sell food, so the value goods pillar overlaps a little with the food pillar.</li>
+<li>These are national dollar totals, and higher-income households do a large share of the spending. If lower-income shoppers cut back while higher earners keep spending, both indexes can read Normal over a lot of households in trouble. No public monthly series splits spending by income.</li>
+<li>Buy now, pay later is invisible to the credit inputs. Most BNPL loans don't show up in card delinquency or the debt service ratio, so the cushion may be thinner than the Squeeze shows. The public measures are too infrequent and too recent to score: the Fed's <a href="https://www.federalreserve.gov/publications/2026-august-consumer-community-context.htm">Survey of Household Economics and Decisionmaking</a> asks about BNPL once a year, and the New York Fed's Credit Access Survey every four months.</li>
+<li>The Squeeze has not been a usable forecast of trade-down 3 to 12 months out.</li>
+<li>Gasoline carries one-twelfth of the Squeeze, more than its share of a typical household budget and far more than its share for a transit rider in New York or Chicago. Equal weights inside each pillar stay because pump prices are the cost shoppers notice first, and the stress tests show weighting choices barely move the result. The metro version handles uneven exposure better than reweighting the national one.</li>
+<li>Trade Down is national only. Census doesn't publish these store-type breakouts by state or metro each month.</li>
+<li>Readings from 2020 to 2022 say more about closures and stimulus checks than about ordinary behavior.</li>
+</ul>
+
+<h2>Data and code</h2>
+<p>Most inputs come from FRED (Federal Reserve Bank of St. Louis), which republishes BLS, BEA, Census Bureau and Federal Reserve series. Card delinquency comes from the New York Fed's Household Debt and Credit Report, and sentiment from the University of Michigan's Surveys of Consumers. The build code is public on GitHub at <a href="https://github.com/ThreeGK/consumer-monitor">ThreeGK/consumer-monitor</a>.</p>
+
+<div class="cta"><a class="btn" href="https://www.thecornerofmainandmain.com/subscribe">Get it monthly</a><span class="mut">Free. Each new reading lands in your inbox from The Corner of Main and Main. Latest readings at <a href="https://data.thecornerofmainandmain.com/">data.thecornerofmainandmain.com</a>.</span></div>
+</main>
+<footer><div class="w">Data: BLS, BEA, Census Bureau, Federal Reserve, Federal Reserve Bank of New York and University of Michigan. · <a href="https://www.thecornerofmainandmain.com/">The Corner of Main and Main</a></div></footer>
+</body>
+</html>
